@@ -7,12 +7,14 @@ import 'package:campuspilot_app/domain/models/app_settings.dart';
 import 'package:campuspilot_app/domain/models/enums.dart';
 import 'package:campuspilot_app/domain/models/task.dart';
 import 'package:campuspilot_app/domain/repositories/settings_repository.dart';
+import 'package:campuspilot_app/domain/repositories/storage_access_repository.dart';
 import 'package:campuspilot_app/domain/repositories/task_repository.dart';
 import 'package:campuspilot_app/domain/scheduler/reminder_scheduler.dart';
 import 'package:campuspilot_app/domain/services/reminder_planner.dart';
 import 'package:campuspilot_app/presentation/courses/course_detail_screen.dart';
 import 'package:campuspilot_app/presentation/courses/course_files_tab.dart';
 import 'package:campuspilot_app/presentation/courses/courses_screen.dart';
+import 'package:campuspilot_app/presentation/files/storage_browser_screen.dart';
 import 'package:campuspilot_app/presentation/providers.dart';
 import 'package:campuspilot_app/presentation/strings.dart';
 import 'package:campuspilot_app/presentation/theme.dart';
@@ -87,6 +89,16 @@ class _FakeTaskRepository implements TaskRepository {
 
   @override
   Stream<List<Task>> watchForCourse(int courseId) => Stream.value(created);
+}
+
+class _FakeStorageAccess implements StorageAccessRepository {
+  String? uri;
+
+  @override
+  Future<String?> getTreeUri() async => uri;
+
+  @override
+  Future<void> setTreeUri(String? value) async => uri = value;
 }
 
 void main() {
@@ -371,6 +383,7 @@ void main() {
     expect(find.text(S.pickerHelp), findsOneWidget);
     expect(find.text(S.addPicture), findsOneWidget);
     expect(find.text(S.addDocument), findsOneWidget);
+    expect(find.text(S.browseFolder), findsOneWidget);
   });
 
   testWidgets('timetable shows the empty state while loading', (tester) async {
@@ -486,5 +499,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('DB201 · Database Systems'), findsOneWidget);
     expect(find.text('CS301 · Algorithms'), findsNothing);
+  });
+
+  testWidgets('storage browser asks for a folder when none is granted', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageAccessRepositoryProvider.overrideWithValue(
+            _FakeStorageAccess(),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const StorageBrowserScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.grantFolderBody), findsOneWidget);
+    expect(find.text(S.grantFolder), findsWidgets);
   });
 }

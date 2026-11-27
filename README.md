@@ -109,6 +109,12 @@ documents directory on Android/iOS (browser localStorage on web) and are never
 uploaded. Deleting a folder removes every file inside it. Because document
 bytes are device-local, they are not part of the JSON backup.
 
+For broader browsing, choose **Browse a folder** under **Add file**. Android
+opens a Storage Access Framework folder picker (Download, Documents, Pictures,
+etc.). The app remembers that folder, lets you navigate it, select multiple
+files and import them. Access is limited to the folder you grant; the app does
+not request `MANAGE_EXTERNAL_STORAGE` and cannot read other apps' private data.
+
 ## Project layout
 
 - `lib/domain/` — pure Dart models, rules, calculators and repository

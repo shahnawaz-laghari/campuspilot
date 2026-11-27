@@ -9,6 +9,14 @@ abstract final class Fmt {
   static String dateTime(DateTime local) => _dateTime.format(local);
   static String date(DateTime local) => _date.format(local);
 
+  static String bytes(int size) {
+    if (size < 1024) return '$size B';
+    if (size < 1024 * 1024) {
+      return '${(size / 1024).toStringAsFixed(1)} KB';
+    }
+    return '${(size / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
   /// Minutes from midnight shown in 12-hour time, e.g. `6:00 PM`.
   static String minutes(int totalMinutes) {
     final minutes = totalMinutes % (24 * 60);

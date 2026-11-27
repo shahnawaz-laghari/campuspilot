@@ -146,6 +146,18 @@ abstract final class S {
   static const addFile = 'Add file';
   static const chooseFileType = 'What do you want to add?';
   static const addDocument = 'Document';
+  static const browseFolder = 'Browse a folder';
+  static const storageBrowser = 'Browse files';
+  static const grantFolder = 'Choose folder';
+  static const grantFolderBody =
+      'Pick a folder such as Download, Documents or Pictures. CampusPilot '
+      'will only access files inside the folder you choose.';
+  static const changeFolder = 'Change folder';
+  static const importSelected = 'Import selected';
+  static const permissionDenied = 'Access to this folder was revoked.';
+  static const browseError = 'Could not open this folder.';
+  static const noItemsHere = 'Nothing here.';
+  static const up = 'Up';
   static const pickerHelp =
       'Android may ignore the suggested Downloads folder. If the picker opens '
       'on “Recent”, tap the menu and choose Downloads or Internal storage.';

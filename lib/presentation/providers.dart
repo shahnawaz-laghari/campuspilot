@@ -11,6 +11,7 @@ import '../data/repositories/course_file_repository.dart';
 import '../data/repositories/course_repository.dart';
 import '../data/repositories/exam_repository.dart';
 import '../data/repositories/semester_repository.dart';
+import '../data/repositories/storage_access_repository.dart';
 import '../data/repositories/task_repository.dart';
 import '../data/repositories/timetable_repository.dart';
 import '../data/settings_store.dart';
@@ -29,6 +30,7 @@ import '../domain/repositories/course_repository.dart';
 import '../domain/repositories/exam_repository.dart';
 import '../domain/repositories/semester_repository.dart';
 import '../domain/repositories/settings_repository.dart';
+import '../domain/repositories/storage_access_repository.dart';
 import '../domain/repositories/task_repository.dart';
 import '../domain/repositories/timetable_repository.dart';
 import '../domain/scheduler/reminder_scheduler.dart';
@@ -84,6 +86,12 @@ final notificationPermissionProvider = FutureProvider<bool>((ref) async {
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SharedPrefsSettingsRepository(ref.watch(sharedPreferencesProvider)),
 );
+
+final storageAccessRepositoryProvider = Provider<StorageAccessRepository>((ref) {
+  return SharedPrefsStorageAccessRepository(
+    ref.watch(sharedPreferencesProvider),
+  );
+});
 
 final semesterRepositoryProvider = Provider<SemesterRepository>(
   (ref) => DriftSemesterRepository(ref.watch(databaseProvider)),

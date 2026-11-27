@@ -1,6 +1,8 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../domain/models/course.dart';
@@ -301,11 +303,26 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
               title: const Text(S.addDocument),
               onTap: () => Navigator.of(context).pop('document'),
             ),
+            if (!kIsWeb)
+              ListTile(
+                leading: const Icon(Icons.folder_open_outlined),
+                title: const Text(S.browseFolder),
+                onTap: () => Navigator.of(context).pop('folder'),
+              ),
           ],
         ),
       ),
     );
     if (choice == null || !mounted) return;
+
+    if (choice == 'folder') {
+      final picked = await context.push<List<PickedDocument>>(
+        '/storage-browser',
+      );
+      if (picked == null || picked.isEmpty || !mounted) return;
+      await _savePicked(picked);
+      return;
+    }
 
     final List<PickedDocument> picked;
     if (choice == 'image') {
@@ -326,6 +343,10 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
       return;
     }
 
+    await _savePicked(picked);
+  }
+
+  Future<void> _savePicked(List<PickedDocument> picked) async {
     final repository = ref.read(courseFileRepositoryProvider);
     var added = 0;
     for (final file in picked) {
