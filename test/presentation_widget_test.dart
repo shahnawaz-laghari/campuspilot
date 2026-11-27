@@ -14,6 +14,7 @@ import 'package:campuspilot_app/domain/repositories/task_repository.dart';
 import 'package:campuspilot_app/domain/scheduler/reminder_scheduler.dart';
 import 'package:campuspilot_app/domain/services/reminder_planner.dart';
 import 'package:campuspilot_app/presentation/courses/course_detail_screen.dart';
+import 'package:campuspilot_app/presentation/courses/course_files_tab.dart';
 import 'package:campuspilot_app/presentation/grades/grades_tab.dart';
 import 'package:campuspilot_app/presentation/providers.dart';
 import 'package:campuspilot_app/presentation/strings.dart';
@@ -26,6 +27,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/fake_course_file_repository.dart';
 import 'helpers/fixtures.dart';
 
 class _FakeSettingsRepository implements SettingsRepository {
@@ -484,5 +486,36 @@ void main() {
     router.go('/grades');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('course files tab exposes folder and upload actions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+          clockProvider.overrideWithValue(() => testNow),
+          courseFileRepositoryProvider.overrideWithValue(
+            FakeCourseFileRepository(),
+          ),
+          courseFoldersProvider(1).overrideWith((ref) => Stream.value(const [])),
+          courseFilesProvider(1).overrideWith((ref) => Stream.value(const [])),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(body: CourseFilesTab(course: buildCourse())),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.newFolder), findsOneWidget);
+    expect(find.text(S.addFile), findsOneWidget);
+    expect(find.text(S.filesHelp), findsOneWidget);
+    expect(find.text(S.noFilesHere), findsOneWidget);
   });
 }

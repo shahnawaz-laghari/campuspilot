@@ -135,3 +135,38 @@ class ExamTopicRows extends Table {
   TextColumn get title => text()();
   BoolColumn get done => boolean().withDefault(const Constant(false))();
 }
+
+@TableIndex(name: 'idx_folders_course', columns: {#courseId})
+class CourseFolderRows extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get courseId => integer().references(
+    CourseRows,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+
+  /// Null for a top-level folder. Deletion of children is handled in the
+  /// repository so stored bytes can be removed too.
+  IntColumn get parentId => integer().nullable()();
+  TextColumn get name => text().withLength(min: 1)();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+@TableIndex(name: 'idx_files_course', columns: {#courseId})
+@TableIndex(name: 'idx_files_folder', columns: {#folderId})
+class CourseFileRows extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get courseId => integer().references(
+    CourseRows,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  IntColumn get folderId => integer()
+      .nullable()
+      .references(CourseFolderRows, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text().withLength(min: 1)();
+  TextColumn get storedPath => text()();
+  IntColumn get sizeBytes => integer()();
+  TextColumn get mimeType => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}

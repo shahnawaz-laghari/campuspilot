@@ -5,6 +5,8 @@ import '../domain/models/attendance_record.dart' as domain;
 import '../domain/models/campus_update.dart' as domain;
 import '../domain/models/class_slot.dart' as domain;
 import '../domain/models/course.dart' as domain;
+import '../domain/models/course_file.dart' as domain;
+import '../domain/models/course_folder.dart' as domain;
 import '../domain/models/enums.dart' as domain;
 import '../domain/models/exam.dart' as domain;
 import '../domain/models/exam_topic.dart' as domain;
@@ -253,3 +255,55 @@ ExamTopicRowsCompanion examTopicToCompanion(
 /// Settings live in shared_preferences, so there is no row mapper for them.
 /// This keeps the import tidy for callers that map settings too.
 typedef SettingsModel = domain.AppSettings;
+
+extension CourseFolderRowMapper on CourseFolderRow {
+  domain.CourseFolder toDomain() => domain.CourseFolder(
+    id: id,
+    courseId: courseId,
+    parentId: parentId,
+    name: name,
+    createdAt: _utc(createdAt),
+  );
+}
+
+CourseFolderRowsCompanion courseFolderToCompanion(
+  domain.CourseFolder value, {
+  bool includeId = false,
+}) {
+  return CourseFolderRowsCompanion(
+    id: includeId ? Value(value.id) : const Value.absent(),
+    courseId: Value(value.courseId),
+    parentId: Value(value.parentId),
+    name: Value(value.name),
+    createdAt: Value(value.createdAt.toUtc()),
+  );
+}
+
+extension CourseFileRowMapper on CourseFileRow {
+  domain.CourseFile toDomain() => domain.CourseFile(
+    id: id,
+    courseId: courseId,
+    folderId: folderId,
+    name: name,
+    storedPath: storedPath,
+    sizeBytes: sizeBytes,
+    mimeType: mimeType,
+    createdAt: _utc(createdAt),
+  );
+}
+
+CourseFileRowsCompanion courseFileToCompanion(
+  domain.CourseFile value, {
+  bool includeId = false,
+}) {
+  return CourseFileRowsCompanion(
+    id: includeId ? Value(value.id) : const Value.absent(),
+    courseId: Value(value.courseId),
+    folderId: Value(value.folderId),
+    name: Value(value.name),
+    storedPath: Value(value.storedPath),
+    sizeBytes: Value(value.sizeBytes),
+    mimeType: Value(value.mimeType),
+    createdAt: Value(value.createdAt.toUtc()),
+  );
+}

@@ -3,10 +3,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../data/database.dart';
+import '../data/file_storage.dart';
 import '../data/repositories/attendance_repository.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/campus_update_repository.dart';
 import '../data/repositories/course_repository.dart';
+import '../data/repositories/course_file_repository.dart';
 import '../data/repositories/exam_repository.dart';
 import '../data/repositories/semester_repository.dart';
 import '../data/repositories/task_repository.dart';
@@ -16,6 +18,8 @@ import '../domain/models/attendance_record.dart';
 import '../domain/models/campus_update.dart';
 import '../domain/models/class_slot.dart';
 import '../domain/models/course.dart';
+import '../domain/models/course_file.dart';
+import '../domain/models/course_folder.dart';
 import '../domain/models/enums.dart';
 import '../domain/models/exam.dart';
 import '../domain/models/exam_topic.dart';
@@ -27,6 +31,7 @@ import '../domain/repositories/backup_repository.dart';
 import '../domain/repositories/campus_update_repository.dart';
 import '../domain/repositories/class_slot_repository.dart';
 import '../domain/repositories/course_repository.dart';
+import '../domain/repositories/course_file_repository.dart';
 import '../domain/repositories/exam_repository.dart';
 import '../domain/repositories/semester_repository.dart';
 import '../domain/repositories/settings_repository.dart';
@@ -110,6 +115,17 @@ final courseRepositoryProvider = Provider<CourseRepository>(
 final gradingCategoryRepositoryProvider = Provider<GradingCategoryRepository>(
   (ref) => DriftGradingCategoryRepository(ref.watch(databaseProvider)),
 );
+
+final fileStorageProvider = Provider<FileStorage>(
+  (ref) => LocalFileStorage(),
+);
+
+final courseFileRepositoryProvider = Provider<CourseFileRepository>((ref) {
+  return DriftCourseFileRepository(
+    ref.watch(databaseProvider),
+    ref.watch(fileStorageProvider),
+  );
+});
 
 final taskRepositoryProvider = Provider<TaskRepository>(
   (ref) => DriftTaskRepository(ref.watch(databaseProvider)),
@@ -216,6 +232,20 @@ final examTopicsProvider = StreamProvider.family<List<ExamTopic>, int>((
   examId,
 ) {
   return ref.watch(examRepositoryProvider).watchTopics(examId);
+});
+
+final courseFoldersProvider =
+    StreamProvider.family<List<CourseFolder>, int>((ref, courseId) {
+      return ref
+          .watch(courseFileRepositoryProvider)
+          .watchFolders(courseId);
+    });
+
+final courseFilesProvider = StreamProvider.family<List<CourseFile>, int>((
+  ref,
+  courseId,
+) {
+  return ref.watch(courseFileRepositoryProvider).watchFiles(courseId);
 });
 
 // ---------------------------------------------------------------------------

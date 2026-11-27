@@ -3999,6 +3999,875 @@ class ExamTopicRowsCompanion extends UpdateCompanion<ExamTopicRow> {
   }
 }
 
+class $CourseFolderRowsTable extends CourseFolderRows
+    with TableInfo<$CourseFolderRowsTable, CourseFolderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CourseFolderRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _courseIdMeta = const VerificationMeta(
+    'courseId',
+  );
+  @override
+  late final GeneratedColumn<int> courseId = GeneratedColumn<int>(
+    'course_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES course_rows (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<int> parentId = GeneratedColumn<int>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 1),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    courseId,
+    parentId,
+    name,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'course_folder_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CourseFolderRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('course_id')) {
+      context.handle(
+        _courseIdMeta,
+        courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_courseIdMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CourseFolderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CourseFolderRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      courseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}course_id'],
+      )!,
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}parent_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CourseFolderRowsTable createAlias(String alias) {
+    return $CourseFolderRowsTable(attachedDatabase, alias);
+  }
+}
+
+class CourseFolderRow extends DataClass implements Insertable<CourseFolderRow> {
+  final int id;
+  final int courseId;
+
+  /// Null for a top-level folder. Deletion of children is handled in the
+  /// repository so stored bytes can be removed too.
+  final int? parentId;
+  final String name;
+  final DateTime createdAt;
+  const CourseFolderRow({
+    required this.id,
+    required this.courseId,
+    this.parentId,
+    required this.name,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['course_id'] = Variable<int>(courseId);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<int>(parentId);
+    }
+    map['name'] = Variable<String>(name);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  CourseFolderRowsCompanion toCompanion(bool nullToAbsent) {
+    return CourseFolderRowsCompanion(
+      id: Value(id),
+      courseId: Value(courseId),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+      name: Value(name),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CourseFolderRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CourseFolderRow(
+      id: serializer.fromJson<int>(json['id']),
+      courseId: serializer.fromJson<int>(json['courseId']),
+      parentId: serializer.fromJson<int?>(json['parentId']),
+      name: serializer.fromJson<String>(json['name']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'courseId': serializer.toJson<int>(courseId),
+      'parentId': serializer.toJson<int?>(parentId),
+      'name': serializer.toJson<String>(name),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  CourseFolderRow copyWith({
+    int? id,
+    int? courseId,
+    Value<int?> parentId = const Value.absent(),
+    String? name,
+    DateTime? createdAt,
+  }) => CourseFolderRow(
+    id: id ?? this.id,
+    courseId: courseId ?? this.courseId,
+    parentId: parentId.present ? parentId.value : this.parentId,
+    name: name ?? this.name,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  CourseFolderRow copyWithCompanion(CourseFolderRowsCompanion data) {
+    return CourseFolderRow(
+      id: data.id.present ? data.id.value : this.id,
+      courseId: data.courseId.present ? data.courseId.value : this.courseId,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      name: data.name.present ? data.name.value : this.name,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseFolderRow(')
+          ..write('id: $id, ')
+          ..write('courseId: $courseId, ')
+          ..write('parentId: $parentId, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, courseId, parentId, name, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CourseFolderRow &&
+          other.id == this.id &&
+          other.courseId == this.courseId &&
+          other.parentId == this.parentId &&
+          other.name == this.name &&
+          other.createdAt == this.createdAt);
+}
+
+class CourseFolderRowsCompanion extends UpdateCompanion<CourseFolderRow> {
+  final Value<int> id;
+  final Value<int> courseId;
+  final Value<int?> parentId;
+  final Value<String> name;
+  final Value<DateTime> createdAt;
+  const CourseFolderRowsCompanion({
+    this.id = const Value.absent(),
+    this.courseId = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  CourseFolderRowsCompanion.insert({
+    this.id = const Value.absent(),
+    required int courseId,
+    this.parentId = const Value.absent(),
+    required String name,
+    required DateTime createdAt,
+  }) : courseId = Value(courseId),
+       name = Value(name),
+       createdAt = Value(createdAt);
+  static Insertable<CourseFolderRow> custom({
+    Expression<int>? id,
+    Expression<int>? courseId,
+    Expression<int>? parentId,
+    Expression<String>? name,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (courseId != null) 'course_id': courseId,
+      if (parentId != null) 'parent_id': parentId,
+      if (name != null) 'name': name,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  CourseFolderRowsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? courseId,
+    Value<int?>? parentId,
+    Value<String>? name,
+    Value<DateTime>? createdAt,
+  }) {
+    return CourseFolderRowsCompanion(
+      id: id ?? this.id,
+      courseId: courseId ?? this.courseId,
+      parentId: parentId ?? this.parentId,
+      name: name ?? this.name,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (courseId.present) {
+      map['course_id'] = Variable<int>(courseId.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<int>(parentId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseFolderRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('courseId: $courseId, ')
+          ..write('parentId: $parentId, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CourseFileRowsTable extends CourseFileRows
+    with TableInfo<$CourseFileRowsTable, CourseFileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CourseFileRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _courseIdMeta = const VerificationMeta(
+    'courseId',
+  );
+  @override
+  late final GeneratedColumn<int> courseId = GeneratedColumn<int>(
+    'course_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES course_rows (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _folderIdMeta = const VerificationMeta(
+    'folderId',
+  );
+  @override
+  late final GeneratedColumn<int> folderId = GeneratedColumn<int>(
+    'folder_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES course_folder_rows (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 1),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storedPathMeta = const VerificationMeta(
+    'storedPath',
+  );
+  @override
+  late final GeneratedColumn<String> storedPath = GeneratedColumn<String>(
+    'stored_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    courseId,
+    folderId,
+    name,
+    storedPath,
+    sizeBytes,
+    mimeType,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'course_file_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CourseFileRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('course_id')) {
+      context.handle(
+        _courseIdMeta,
+        courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_courseIdMeta);
+    }
+    if (data.containsKey('folder_id')) {
+      context.handle(
+        _folderIdMeta,
+        folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('stored_path')) {
+      context.handle(
+        _storedPathMeta,
+        storedPath.isAcceptableOrUnknown(data['stored_path']!, _storedPathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storedPathMeta);
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sizeBytesMeta);
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CourseFileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CourseFileRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      courseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}course_id'],
+      )!,
+      folderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}folder_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      storedPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stored_path'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      )!,
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CourseFileRowsTable createAlias(String alias) {
+    return $CourseFileRowsTable(attachedDatabase, alias);
+  }
+}
+
+class CourseFileRow extends DataClass implements Insertable<CourseFileRow> {
+  final int id;
+  final int courseId;
+  final int? folderId;
+  final String name;
+  final String storedPath;
+  final int sizeBytes;
+  final String? mimeType;
+  final DateTime createdAt;
+  const CourseFileRow({
+    required this.id,
+    required this.courseId,
+    this.folderId,
+    required this.name,
+    required this.storedPath,
+    required this.sizeBytes,
+    this.mimeType,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['course_id'] = Variable<int>(courseId);
+    if (!nullToAbsent || folderId != null) {
+      map['folder_id'] = Variable<int>(folderId);
+    }
+    map['name'] = Variable<String>(name);
+    map['stored_path'] = Variable<String>(storedPath);
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    if (!nullToAbsent || mimeType != null) {
+      map['mime_type'] = Variable<String>(mimeType);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  CourseFileRowsCompanion toCompanion(bool nullToAbsent) {
+    return CourseFileRowsCompanion(
+      id: Value(id),
+      courseId: Value(courseId),
+      folderId: folderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folderId),
+      name: Value(name),
+      storedPath: Value(storedPath),
+      sizeBytes: Value(sizeBytes),
+      mimeType: mimeType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mimeType),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CourseFileRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CourseFileRow(
+      id: serializer.fromJson<int>(json['id']),
+      courseId: serializer.fromJson<int>(json['courseId']),
+      folderId: serializer.fromJson<int?>(json['folderId']),
+      name: serializer.fromJson<String>(json['name']),
+      storedPath: serializer.fromJson<String>(json['storedPath']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      mimeType: serializer.fromJson<String?>(json['mimeType']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'courseId': serializer.toJson<int>(courseId),
+      'folderId': serializer.toJson<int?>(folderId),
+      'name': serializer.toJson<String>(name),
+      'storedPath': serializer.toJson<String>(storedPath),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'mimeType': serializer.toJson<String?>(mimeType),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  CourseFileRow copyWith({
+    int? id,
+    int? courseId,
+    Value<int?> folderId = const Value.absent(),
+    String? name,
+    String? storedPath,
+    int? sizeBytes,
+    Value<String?> mimeType = const Value.absent(),
+    DateTime? createdAt,
+  }) => CourseFileRow(
+    id: id ?? this.id,
+    courseId: courseId ?? this.courseId,
+    folderId: folderId.present ? folderId.value : this.folderId,
+    name: name ?? this.name,
+    storedPath: storedPath ?? this.storedPath,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    mimeType: mimeType.present ? mimeType.value : this.mimeType,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  CourseFileRow copyWithCompanion(CourseFileRowsCompanion data) {
+    return CourseFileRow(
+      id: data.id.present ? data.id.value : this.id,
+      courseId: data.courseId.present ? data.courseId.value : this.courseId,
+      folderId: data.folderId.present ? data.folderId.value : this.folderId,
+      name: data.name.present ? data.name.value : this.name,
+      storedPath: data.storedPath.present
+          ? data.storedPath.value
+          : this.storedPath,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseFileRow(')
+          ..write('id: $id, ')
+          ..write('courseId: $courseId, ')
+          ..write('folderId: $folderId, ')
+          ..write('name: $name, ')
+          ..write('storedPath: $storedPath, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    courseId,
+    folderId,
+    name,
+    storedPath,
+    sizeBytes,
+    mimeType,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CourseFileRow &&
+          other.id == this.id &&
+          other.courseId == this.courseId &&
+          other.folderId == this.folderId &&
+          other.name == this.name &&
+          other.storedPath == this.storedPath &&
+          other.sizeBytes == this.sizeBytes &&
+          other.mimeType == this.mimeType &&
+          other.createdAt == this.createdAt);
+}
+
+class CourseFileRowsCompanion extends UpdateCompanion<CourseFileRow> {
+  final Value<int> id;
+  final Value<int> courseId;
+  final Value<int?> folderId;
+  final Value<String> name;
+  final Value<String> storedPath;
+  final Value<int> sizeBytes;
+  final Value<String?> mimeType;
+  final Value<DateTime> createdAt;
+  const CourseFileRowsCompanion({
+    this.id = const Value.absent(),
+    this.courseId = const Value.absent(),
+    this.folderId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.storedPath = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  CourseFileRowsCompanion.insert({
+    this.id = const Value.absent(),
+    required int courseId,
+    this.folderId = const Value.absent(),
+    required String name,
+    required String storedPath,
+    required int sizeBytes,
+    this.mimeType = const Value.absent(),
+    required DateTime createdAt,
+  }) : courseId = Value(courseId),
+       name = Value(name),
+       storedPath = Value(storedPath),
+       sizeBytes = Value(sizeBytes),
+       createdAt = Value(createdAt);
+  static Insertable<CourseFileRow> custom({
+    Expression<int>? id,
+    Expression<int>? courseId,
+    Expression<int>? folderId,
+    Expression<String>? name,
+    Expression<String>? storedPath,
+    Expression<int>? sizeBytes,
+    Expression<String>? mimeType,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (courseId != null) 'course_id': courseId,
+      if (folderId != null) 'folder_id': folderId,
+      if (name != null) 'name': name,
+      if (storedPath != null) 'stored_path': storedPath,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  CourseFileRowsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? courseId,
+    Value<int?>? folderId,
+    Value<String>? name,
+    Value<String>? storedPath,
+    Value<int>? sizeBytes,
+    Value<String?>? mimeType,
+    Value<DateTime>? createdAt,
+  }) {
+    return CourseFileRowsCompanion(
+      id: id ?? this.id,
+      courseId: courseId ?? this.courseId,
+      folderId: folderId ?? this.folderId,
+      name: name ?? this.name,
+      storedPath: storedPath ?? this.storedPath,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      mimeType: mimeType ?? this.mimeType,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (courseId.present) {
+      map['course_id'] = Variable<int>(courseId.value);
+    }
+    if (folderId.present) {
+      map['folder_id'] = Variable<int>(folderId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (storedPath.present) {
+      map['stored_path'] = Variable<String>(storedPath.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseFileRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('courseId: $courseId, ')
+          ..write('folderId: $folderId, ')
+          ..write('name: $name, ')
+          ..write('storedPath: $storedPath, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4015,6 +4884,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $ExamRowsTable examRows = $ExamRowsTable(this);
   late final $ExamTopicRowsTable examTopicRows = $ExamTopicRowsTable(this);
+  late final $CourseFolderRowsTable courseFolderRows = $CourseFolderRowsTable(
+    this,
+  );
+  late final $CourseFileRowsTable courseFileRows = $CourseFileRowsTable(this);
   late final Index idxTasksDue = Index(
     'idx_tasks_due',
     'CREATE INDEX idx_tasks_due ON task_rows (due_at)',
@@ -4031,6 +4904,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_attendance_slot_date',
     'CREATE UNIQUE INDEX idx_attendance_slot_date ON attendance_record_rows (class_slot_id, date)',
   );
+  late final Index idxFoldersCourse = Index(
+    'idx_folders_course',
+    'CREATE INDEX idx_folders_course ON course_folder_rows (course_id)',
+  );
+  late final Index idxFilesCourse = Index(
+    'idx_files_course',
+    'CREATE INDEX idx_files_course ON course_file_rows (course_id)',
+  );
+  late final Index idxFilesFolder = Index(
+    'idx_files_folder',
+    'CREATE INDEX idx_files_folder ON course_file_rows (folder_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4045,10 +4930,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     campusUpdateRows,
     examRows,
     examTopicRows,
+    courseFolderRows,
+    courseFileRows,
     idxTasksDue,
     idxTasksCourse,
     idxTasksStatus,
     idxAttendanceSlotDate,
+    idxFoldersCourse,
+    idxFilesCourse,
+    idxFilesFolder,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4128,6 +5018,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('exam_topic_rows', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'course_rows',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('course_folder_rows', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'course_rows',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('course_file_rows', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'course_folder_rows',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('course_file_rows', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -4550,6 +5461,44 @@ final class $$CourseRowsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$CourseFolderRowsTable, List<CourseFolderRow>>
+  _courseFolderRowsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.courseFolderRows,
+    aliasName: 'course_rows__id__course_folder_rows__course_id',
+  );
+
+  $$CourseFolderRowsTableProcessedTableManager get courseFolderRowsRefs {
+    final manager = $$CourseFolderRowsTableTableManager(
+      $_db,
+      $_db.courseFolderRows,
+    ).filter((f) => f.courseId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _courseFolderRowsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CourseFileRowsTable, List<CourseFileRow>>
+  _courseFileRowsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.courseFileRows,
+    aliasName: 'course_rows__id__course_file_rows__course_id',
+  );
+
+  $$CourseFileRowsTableProcessedTableManager get courseFileRowsRefs {
+    final manager = $$CourseFileRowsTableTableManager(
+      $_db,
+      $_db.courseFileRows,
+    ).filter((f) => f.courseId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_courseFileRowsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CourseRowsTableFilterComposer
@@ -4710,6 +5659,56 @@ class $$CourseRowsTableFilterComposer
           }) => $$ExamRowsTableFilterComposer(
             $db: $db,
             $table: $db.examRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> courseFolderRowsRefs(
+    Expression<bool> Function($$CourseFolderRowsTableFilterComposer f) f,
+  ) {
+    final $$CourseFolderRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseFolderRows,
+      getReferencedColumn: (t) => t.courseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseFolderRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.courseFolderRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> courseFileRowsRefs(
+    Expression<bool> Function($$CourseFileRowsTableFilterComposer f) f,
+  ) {
+    final $$CourseFileRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseFileRows,
+      getReferencedColumn: (t) => t.courseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseFileRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.courseFileRows,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4947,6 +5946,56 @@ class $$CourseRowsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> courseFolderRowsRefs<T extends Object>(
+    Expression<T> Function($$CourseFolderRowsTableAnnotationComposer a) f,
+  ) {
+    final $$CourseFolderRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseFolderRows,
+      getReferencedColumn: (t) => t.courseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseFolderRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseFolderRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> courseFileRowsRefs<T extends Object>(
+    Expression<T> Function($$CourseFileRowsTableAnnotationComposer a) f,
+  ) {
+    final $$CourseFileRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseFileRows,
+      getReferencedColumn: (t) => t.courseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseFileRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseFileRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CourseRowsTableTableManager
@@ -4968,6 +6017,8 @@ class $$CourseRowsTableTableManager
             bool taskRowsRefs,
             bool classSlotRowsRefs,
             bool examRowsRefs,
+            bool courseFolderRowsRefs,
+            bool courseFileRowsRefs,
           })
         > {
   $$CourseRowsTableTableManager(_$AppDatabase db, $CourseRowsTable table)
@@ -5036,6 +6087,8 @@ class $$CourseRowsTableTableManager
                 taskRowsRefs = false,
                 classSlotRowsRefs = false,
                 examRowsRefs = false,
+                courseFolderRowsRefs = false,
+                courseFileRowsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -5044,6 +6097,8 @@ class $$CourseRowsTableTableManager
                     if (taskRowsRefs) db.taskRows,
                     if (classSlotRowsRefs) db.classSlotRows,
                     if (examRowsRefs) db.examRows,
+                    if (courseFolderRowsRefs) db.courseFolderRows,
+                    if (courseFileRowsRefs) db.courseFileRows,
                   ],
                   addJoins:
                       <
@@ -5157,6 +6212,46 @@ class $$CourseRowsTableTableManager
                           referencedColumn: 'course_id',
                           typedResults: items,
                         ),
+                      if (courseFolderRowsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CourseRow,
+                          $CourseRowsTable,
+                          CourseFolderRow,
+                          $CourseFolderRowsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CourseRowsTableReferences
+                              ._courseFolderRowsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CourseRowsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).courseFolderRowsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'course_id',
+                          typedResults: items,
+                        ),
+                      if (courseFileRowsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CourseRow,
+                          $CourseRowsTable,
+                          CourseFileRow,
+                          $CourseFileRowsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CourseRowsTableReferences
+                              ._courseFileRowsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CourseRowsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).courseFileRowsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'course_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5183,6 +6278,8 @@ typedef $$CourseRowsTableProcessedTableManager =
         bool taskRowsRefs,
         bool classSlotRowsRefs,
         bool examRowsRefs,
+        bool courseFolderRowsRefs,
+        bool courseFileRowsRefs,
       })
     >;
 typedef $$GradingCategoryRowsTableCreateCompanionBuilder =
@@ -8508,6 +9605,873 @@ typedef $$ExamTopicRowsTableProcessedTableManager =
       ExamTopicRow,
       PrefetchHooks Function({bool examId})
     >;
+typedef $$CourseFolderRowsTableCreateCompanionBuilder =
+    CourseFolderRowsCompanion Function({
+      Value<int> id,
+      required int courseId,
+      Value<int?> parentId,
+      required String name,
+      required DateTime createdAt,
+    });
+typedef $$CourseFolderRowsTableUpdateCompanionBuilder =
+    CourseFolderRowsCompanion Function({
+      Value<int> id,
+      Value<int> courseId,
+      Value<int?> parentId,
+      Value<String> name,
+      Value<DateTime> createdAt,
+    });
+
+final class $$CourseFolderRowsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $CourseFolderRowsTable, CourseFolderRow> {
+  $$CourseFolderRowsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CourseRowsTable _courseIdTable(_$AppDatabase db) => db.courseRows
+      .createAlias('course_folder_rows__course_id__course_rows__id');
+
+  $$CourseRowsTableProcessedTableManager get courseId {
+    final $_column = $_itemColumn<int>('course_id')!;
+
+    final manager = $$CourseRowsTableTableManager(
+      $_db,
+      $_db.courseRows,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_courseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$CourseFileRowsTable, List<CourseFileRow>>
+  _courseFileRowsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.courseFileRows,
+    aliasName: 'course_folder_rows__id__course_file_rows__folder_id',
+  );
+
+  $$CourseFileRowsTableProcessedTableManager get courseFileRowsRefs {
+    final manager = $$CourseFileRowsTableTableManager(
+      $_db,
+      $_db.courseFileRows,
+    ).filter((f) => f.folderId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_courseFileRowsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CourseFolderRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $CourseFolderRowsTable> {
+  $$CourseFolderRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CourseRowsTableFilterComposer get courseId {
+    final $$CourseRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.courseRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.courseRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> courseFileRowsRefs(
+    Expression<bool> Function($$CourseFileRowsTableFilterComposer f) f,
+  ) {
+    final $$CourseFileRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseFileRows,
+      getReferencedColumn: (t) => t.folderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseFileRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.courseFileRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CourseFolderRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CourseFolderRowsTable> {
+  $$CourseFolderRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CourseRowsTableOrderingComposer get courseId {
+    final $$CourseRowsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.courseRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseRowsTableOrderingComposer(
+            $db: $db,
+            $table: $db.courseRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseFolderRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CourseFolderRowsTable> {
+  $$CourseFolderRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get parentId =>
+      $composableBuilder(column: $table.parentId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CourseRowsTableAnnotationComposer get courseId {
+    final $$CourseRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.courseRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> courseFileRowsRefs<T extends Object>(
+    Expression<T> Function($$CourseFileRowsTableAnnotationComposer a) f,
+  ) {
+    final $$CourseFileRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseFileRows,
+      getReferencedColumn: (t) => t.folderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseFileRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseFileRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CourseFolderRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CourseFolderRowsTable,
+          CourseFolderRow,
+          $$CourseFolderRowsTableFilterComposer,
+          $$CourseFolderRowsTableOrderingComposer,
+          $$CourseFolderRowsTableAnnotationComposer,
+          $$CourseFolderRowsTableCreateCompanionBuilder,
+          $$CourseFolderRowsTableUpdateCompanionBuilder,
+          (CourseFolderRow, $$CourseFolderRowsTableReferences),
+          CourseFolderRow,
+          PrefetchHooks Function({bool courseId, bool courseFileRowsRefs})
+        > {
+  $$CourseFolderRowsTableTableManager(
+    _$AppDatabase db,
+    $CourseFolderRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CourseFolderRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CourseFolderRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CourseFolderRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> courseId = const Value.absent(),
+                Value<int?> parentId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => CourseFolderRowsCompanion(
+                id: id,
+                courseId: courseId,
+                parentId: parentId,
+                name: name,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int courseId,
+                Value<int?> parentId = const Value.absent(),
+                required String name,
+                required DateTime createdAt,
+              }) => CourseFolderRowsCompanion.insert(
+                id: id,
+                courseId: courseId,
+                parentId: parentId,
+                name: name,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CourseFolderRowsTable, CourseFolderRow>(table),
+                  $$CourseFolderRowsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({courseId = false, courseFileRowsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (courseFileRowsRefs) db.courseFileRows,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (courseId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.courseId,
+                            referencedTable: $$CourseFolderRowsTableReferences
+                                ._courseIdTable(db),
+                            referencedColumn: $$CourseFolderRowsTableReferences
+                                ._courseIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (courseFileRowsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CourseFolderRow,
+                          $CourseFolderRowsTable,
+                          CourseFileRow,
+                          $CourseFileRowsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CourseFolderRowsTableReferences
+                              ._courseFileRowsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CourseFolderRowsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).courseFileRowsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'folder_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CourseFolderRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CourseFolderRowsTable,
+      CourseFolderRow,
+      $$CourseFolderRowsTableFilterComposer,
+      $$CourseFolderRowsTableOrderingComposer,
+      $$CourseFolderRowsTableAnnotationComposer,
+      $$CourseFolderRowsTableCreateCompanionBuilder,
+      $$CourseFolderRowsTableUpdateCompanionBuilder,
+      (CourseFolderRow, $$CourseFolderRowsTableReferences),
+      CourseFolderRow,
+      PrefetchHooks Function({bool courseId, bool courseFileRowsRefs})
+    >;
+typedef $$CourseFileRowsTableCreateCompanionBuilder =
+    CourseFileRowsCompanion Function({
+      Value<int> id,
+      required int courseId,
+      Value<int?> folderId,
+      required String name,
+      required String storedPath,
+      required int sizeBytes,
+      Value<String?> mimeType,
+      required DateTime createdAt,
+    });
+typedef $$CourseFileRowsTableUpdateCompanionBuilder =
+    CourseFileRowsCompanion Function({
+      Value<int> id,
+      Value<int> courseId,
+      Value<int?> folderId,
+      Value<String> name,
+      Value<String> storedPath,
+      Value<int> sizeBytes,
+      Value<String?> mimeType,
+      Value<DateTime> createdAt,
+    });
+
+final class $$CourseFileRowsTableReferences
+    extends BaseReferences<_$AppDatabase, $CourseFileRowsTable, CourseFileRow> {
+  $$CourseFileRowsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CourseRowsTable _courseIdTable(_$AppDatabase db) =>
+      db.courseRows.createAlias('course_file_rows__course_id__course_rows__id');
+
+  $$CourseRowsTableProcessedTableManager get courseId {
+    final $_column = $_itemColumn<int>('course_id')!;
+
+    final manager = $$CourseRowsTableTableManager(
+      $_db,
+      $_db.courseRows,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_courseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CourseFolderRowsTable _folderIdTable(_$AppDatabase db) => db
+      .courseFolderRows
+      .createAlias('course_file_rows__folder_id__course_folder_rows__id');
+
+  $$CourseFolderRowsTableProcessedTableManager? get folderId {
+    final $_column = $_itemColumn<int>('folder_id');
+    if ($_column == null) return null;
+    final manager = $$CourseFolderRowsTableTableManager(
+      $_db,
+      $_db.courseFolderRows,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_folderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CourseFileRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $CourseFileRowsTable> {
+  $$CourseFileRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get storedPath => $composableBuilder(
+    column: $table.storedPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CourseRowsTableFilterComposer get courseId {
+    final $$CourseRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.courseRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.courseRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CourseFolderRowsTableFilterComposer get folderId {
+    final $$CourseFolderRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.courseFolderRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseFolderRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.courseFolderRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseFileRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CourseFileRowsTable> {
+  $$CourseFileRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get storedPath => $composableBuilder(
+    column: $table.storedPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CourseRowsTableOrderingComposer get courseId {
+    final $$CourseRowsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.courseRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseRowsTableOrderingComposer(
+            $db: $db,
+            $table: $db.courseRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CourseFolderRowsTableOrderingComposer get folderId {
+    final $$CourseFolderRowsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.courseFolderRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseFolderRowsTableOrderingComposer(
+            $db: $db,
+            $table: $db.courseFolderRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseFileRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CourseFileRowsTable> {
+  $$CourseFileRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get storedPath => $composableBuilder(
+    column: $table.storedPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CourseRowsTableAnnotationComposer get courseId {
+    final $$CourseRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.courseRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CourseFolderRowsTableAnnotationComposer get folderId {
+    final $$CourseFolderRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.courseFolderRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseFolderRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseFolderRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseFileRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CourseFileRowsTable,
+          CourseFileRow,
+          $$CourseFileRowsTableFilterComposer,
+          $$CourseFileRowsTableOrderingComposer,
+          $$CourseFileRowsTableAnnotationComposer,
+          $$CourseFileRowsTableCreateCompanionBuilder,
+          $$CourseFileRowsTableUpdateCompanionBuilder,
+          (CourseFileRow, $$CourseFileRowsTableReferences),
+          CourseFileRow,
+          PrefetchHooks Function({bool courseId, bool folderId})
+        > {
+  $$CourseFileRowsTableTableManager(
+    _$AppDatabase db,
+    $CourseFileRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CourseFileRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CourseFileRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CourseFileRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> courseId = const Value.absent(),
+                Value<int?> folderId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> storedPath = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => CourseFileRowsCompanion(
+                id: id,
+                courseId: courseId,
+                folderId: folderId,
+                name: name,
+                storedPath: storedPath,
+                sizeBytes: sizeBytes,
+                mimeType: mimeType,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int courseId,
+                Value<int?> folderId = const Value.absent(),
+                required String name,
+                required String storedPath,
+                required int sizeBytes,
+                Value<String?> mimeType = const Value.absent(),
+                required DateTime createdAt,
+              }) => CourseFileRowsCompanion.insert(
+                id: id,
+                courseId: courseId,
+                folderId: folderId,
+                name: name,
+                storedPath: storedPath,
+                sizeBytes: sizeBytes,
+                mimeType: mimeType,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CourseFileRowsTable, CourseFileRow>(table),
+                  $$CourseFileRowsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({courseId = false, folderId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (courseId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.courseId,
+                        referencedTable: $$CourseFileRowsTableReferences
+                            ._courseIdTable(db),
+                        referencedColumn: $$CourseFileRowsTableReferences
+                            ._courseIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (folderId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.folderId,
+                        referencedTable: $$CourseFileRowsTableReferences
+                            ._folderIdTable(db),
+                        referencedColumn: $$CourseFileRowsTableReferences
+                            ._folderIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CourseFileRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CourseFileRowsTable,
+      CourseFileRow,
+      $$CourseFileRowsTableFilterComposer,
+      $$CourseFileRowsTableOrderingComposer,
+      $$CourseFileRowsTableAnnotationComposer,
+      $$CourseFileRowsTableCreateCompanionBuilder,
+      $$CourseFileRowsTableUpdateCompanionBuilder,
+      (CourseFileRow, $$CourseFileRowsTableReferences),
+      CourseFileRow,
+      PrefetchHooks Function({bool courseId, bool folderId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8530,4 +10494,8 @@ class $AppDatabaseManager {
       $$ExamRowsTableTableManager(_db, _db.examRows);
   $$ExamTopicRowsTableTableManager get examTopicRows =>
       $$ExamTopicRowsTableTableManager(_db, _db.examTopicRows);
+  $$CourseFolderRowsTableTableManager get courseFolderRows =>
+      $$CourseFolderRowsTableTableManager(_db, _db.courseFolderRows);
+  $$CourseFileRowsTableTableManager get courseFileRows =>
+      $$CourseFileRowsTableTableManager(_db, _db.courseFileRows);
 }

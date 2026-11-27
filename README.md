@@ -25,6 +25,9 @@ mode and survives an app restart.
   per-date campus updates (cancelled, room changed, rescheduled, quiz
   announced, deadline extended).
 - **Exams** — exam task, topic checklist with revision progress and countdown.
+- **Course files** — nested folders per course for lecture notes, labs and
+  assignments. Files are picked from the device and stored locally; metadata
+  lives in the database. Tap a file to share it, or delete it with confirmation.
 - **Backup** — share one JSON file plus task/grade CSV files; import replaces
   all data after confirmation.
 
@@ -89,6 +92,14 @@ flutter build apk --release
 
 The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
 The release manifest declares no `INTERNET` permission.
+
+### Course documents
+
+Open a course, switch to the **Files** tab, and use **New folder** or **Add
+file**. Folders can be nested; tap one to go inside. Files stay in the app's
+documents directory on Android/iOS (browser localStorage on web) and are never
+uploaded. Deleting a folder removes every file inside it. Because document
+bytes are device-local, they are not part of the JSON backup.
 
 ## Project layout
 

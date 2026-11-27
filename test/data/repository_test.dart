@@ -2,17 +2,20 @@ import 'package:campuspilot_app/data/database.dart';
 import 'package:campuspilot_app/data/repositories/attendance_repository.dart';
 import 'package:campuspilot_app/data/repositories/backup_repository.dart';
 import 'package:campuspilot_app/data/repositories/campus_update_repository.dart';
+import 'package:campuspilot_app/data/repositories/course_file_repository.dart';
 import 'package:campuspilot_app/data/repositories/course_repository.dart';
 import 'package:campuspilot_app/data/repositories/exam_repository.dart';
 import 'package:campuspilot_app/data/repositories/semester_repository.dart';
 import 'package:campuspilot_app/data/repositories/task_repository.dart';
 import 'package:campuspilot_app/domain/models/app_settings.dart';
+import 'package:campuspilot_app/domain/models/course_folder.dart';
 import 'package:campuspilot_app/domain/models/enums.dart';
 import 'package:campuspilot_app/domain/repositories/settings_repository.dart';
 import 'package:campuspilot_app/domain/services/attendance_calculator.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/fake_file_storage.dart';
 import '../helpers/fixtures.dart';
 
 class _MemorySettings implements SettingsRepository {
@@ -329,5 +332,47 @@ void main() {
     expect(tasksCsv.split('\r\n').first, startsWith('id,course,title'));
     expect(tasksCsv.trim().split('\r\n').length, 2);
     expect(gradesCsv.trim().split('\r\n').length, 2);
+  });
+
+  test('course folders hold files and deleting a folder removes its bytes', () async {
+    final courseId = await seedCourse();
+    final storage = FakeFileStorage();
+    final files = DriftCourseFileRepository(db, storage);
+
+    final folderId = await files.createFolder(
+      CourseFolder(
+        courseId: courseId,
+        name: 'Lectures',
+        createdAt: DateTime.utc(2025, 3, 1),
+      ),
+    );
+    final nestedId = await files.createFolder(
+      CourseFolder(
+        courseId: courseId,
+        parentId: folderId,
+        name: 'Week 1',
+        createdAt: DateTime.utc(2025, 3, 2),
+      ),
+    );
+
+    final saved = await files.addFile(
+      courseId: courseId,
+      folderId: nestedId,
+      name: 'lecture.pdf',
+      bytes: Uint8List.fromList([1, 2, 3, 4]),
+      mimeType: 'application/pdf',
+      nowUtc: DateTime.utc(2025, 3, 3),
+    );
+
+    expect(saved.sizeBytes, 4);
+    expect(saved.sizeLabel, '4 B');
+    expect((await files.watchFiles(courseId).first).length, 1);
+    expect(await files.readFile(saved.id), [1, 2, 3, 4]);
+
+    await files.deleteFolder(folderId);
+
+    expect(await files.getFolders(courseId), isEmpty);
+    expect(await files.getFiles(courseId), isEmpty);
+    expect(storage.files, isEmpty);
   });
 }

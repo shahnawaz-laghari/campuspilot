@@ -18,6 +18,8 @@ part 'database.g.dart';
     CampusUpdateRows,
     ExamRows,
     ExamTopicRows,
+    CourseFolderRows,
+    CourseFileRows,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -30,12 +32,18 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(createMemoryExecutor());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(courseFolderRows);
+        await m.createTable(courseFileRows);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

@@ -1,4 +1,6 @@
 import 'package:campuspilot_app/domain/models/app_settings.dart';
+import 'package:campuspilot_app/domain/models/course_file.dart';
+import 'package:campuspilot_app/domain/models/course_folder.dart';
 import 'package:campuspilot_app/domain/models/enums.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -89,5 +91,36 @@ void main() {
     expect(settings.onboardingDone, isFalse);
     expect(settings.effectiveScale.entries.first.letter, 'A');
     expect(settings.copyWith(reminderTime: 60).reminderTime, 60);
+  });
+
+  test('CourseFolder and CourseFile support copyWith and equality', () {
+    final folder = CourseFolder(
+      id: 1,
+      courseId: 2,
+      parentId: null,
+      name: 'Lectures',
+      createdAt: DateTime.utc(2025, 3, 1),
+    );
+    expect(folder.copyWith(), folder);
+    expect(folder.copyWith(name: 'Labs').name, 'Labs');
+    expect(
+      folder.copyWith(parentId: 5, clearParent: true).parentId,
+      isNull,
+    );
+
+    final file = CourseFile(
+      id: 1,
+      courseId: 2,
+      folderId: 3,
+      name: 'notes.pdf',
+      storedPath: 'courses/2/folders/3/notes.pdf',
+      sizeBytes: 2048,
+      mimeType: 'application/pdf',
+      createdAt: DateTime.utc(2025, 3, 2),
+    );
+    expect(file.copyWith(), file);
+    expect(file.sizeLabel, '2.0 KB');
+    expect(file.copyWith(clearFolder: true).folderId, isNull);
+    expect(file.copyWith(clearMime: true).mimeType, isNull);
   });
 }

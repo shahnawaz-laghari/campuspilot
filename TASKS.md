@@ -102,6 +102,7 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 - [x] **11.3** Accessibility pass: 48 dp targets, text plus colour for every status, test at 1.5x text scale, check contrast.
 - [x] **11.4** Move every user-visible string into `strings.dart`.
 - [x] **11.5** Remove the `INTERNET` permission from the release manifest; confirm no code makes network calls.
+- [x] **11.6** Course document library: nested folders and files stored on the device, with a Files tab per course (added by user request).
 
 ## Phase 12: Release Verification
 
@@ -156,3 +157,5 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 | 2026-11-28 | Added the two remaining widget tests from `TESTING.md` section 3 (Undo, 1.5x text scale). | Completion of the documented verification suite. |
 | 2026-11-28 | Polished the UI: soft card shadows, 16dp rounded surfaces, stronger type hierarchy, tinted icon containers, a Today date header, card-based More/Onboarding, and consistent section headers. | The user asked for a modern, flat/minimal look that still uses cards and subtle depth. No business rules moved into widgets and all new text is in `strings.dart`. |
 | 2026-11-28 | Dark theme now uses `Typography.material2021().white`; onboarding text colours are explicit and the navigation bar resolves selected/unselected colours. | Screenshots showed black text on dark green cards and low-contrast navigation labels because the light text palette was used for dark mode. |
+| 2026-11-28 | Added per-course document libraries: nested folders and files with metadata in drift and bytes in app-local storage (app documents dir on native, SharedPreferences/localStorage on web). | The user wants to keep lecture/lab/assignment documents organised by subject. Files never leave the device; schema upgraded to version 2. |
+| 2026-11-28 | Document bytes are excluded from JSON backup; only metadata lives in the database. | Backups are text JSON; embedding arbitrary binary files would bloat them and the files are device-local by design. This is documented in `README.md`. |

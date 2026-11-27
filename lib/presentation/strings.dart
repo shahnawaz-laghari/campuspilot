@@ -139,6 +139,26 @@ abstract final class S {
   static const attendanceTab = 'Attendance';
   static const tasksTab = 'Tasks';
   static const settingsTab = 'Settings';
+  static const filesTab = 'Files';
+  static const newFolder = 'New folder';
+  static const addFile = 'Add file';
+  static const folderName = 'Folder name';
+  static const rootFolder = 'All files';
+  static const filesWord = 'files';
+  static const foldersWord = 'folders';
+  static const noFilesHere = 'This folder is empty.';
+  static const filesHelp =
+      'Keep lecture notes, labs and assignments here, organised in folders.';
+  static const deleteFolderTitle = 'Delete this folder?';
+  static const deleteFolderBody =
+      'Every file inside it will also be deleted from this device.';
+  static const deleteFileTitle = 'Delete this file?';
+  static const folderCreated = 'Folder created.';
+  static const fileAdded = 'File added.';
+  static const fileDeleted = 'File deleted.';
+  static const openFile = 'Open';
+  static const shareFile = 'Share';
+  static const uploadFailed = 'Could not add that file.';
   static const gradingScheme = 'Grading scheme';
   static const gradingSchemeTotal = 'Total';
   static const weightsInvalid =

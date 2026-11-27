@@ -8,6 +8,7 @@ import '../grades/grades_tab.dart';
 import '../providers.dart';
 import '../strings.dart';
 import '../widgets/empty_state.dart';
+import 'course_files_tab.dart';
 import 'course_settings_tab.dart';
 import 'course_tasks_tab.dart';
 
@@ -27,7 +28,7 @@ class CourseDetailScreen extends ConsumerWidget {
     }
 
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           title: Text(course.code),
@@ -45,6 +46,7 @@ class CourseDetailScreen extends ConsumerWidget {
               Tab(text: S.gradesTab),
               Tab(text: S.attendanceTab),
               Tab(text: S.settingsTab),
+              Tab(text: S.filesTab),
             ],
           ),
         ),
@@ -54,6 +56,7 @@ class CourseDetailScreen extends ConsumerWidget {
             GradesTab(course: course),
             AttendanceTab(course: course),
             CourseSettingsTab(course: course),
+            CourseFilesTab(course: course),
           ],
         ),
       ),
