@@ -15,9 +15,14 @@ abstract final class AppTheme {
       seedColor: seed,
       brightness: brightness,
     );
-    final base = Typography.material2021(
+    final typography = Typography.material2021(
       platform: TargetPlatform.android,
-    ).black;
+    );
+    // `black` is the light-theme text palette; `white` is the dark-theme one.
+    // Using `black` in dark mode is what made text nearly invisible.
+    final base = brightness == Brightness.dark
+        ? typography.white
+        : typography.black;
 
     return ThemeData(
       useMaterial3: true,
@@ -84,15 +89,25 @@ abstract final class AppTheme {
 
       navigationBarTheme: NavigationBarThemeData(
         elevation: 1,
-        shadowColor: scheme.shadow.withValues(alpha: 0.10),
+        shadowColor: scheme.shadow.withValues(alpha: 0.12),
         surfaceTintColor: Colors.transparent,
-        backgroundColor: scheme.surfaceContainerLowest,
-        indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
-        labelTextStyle: WidgetStateProperty.all(
-          const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-        ),
+        backgroundColor: scheme.surfaceContainer,
+        indicatorColor: scheme.primaryContainer,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+            size: 24,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+          );
+        }),
       ),
 
       floatingActionButtonTheme: FloatingActionButtonThemeData(

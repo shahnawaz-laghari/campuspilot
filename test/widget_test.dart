@@ -70,4 +70,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.settings.onboardingDone, isTrue);
   });
+
+  testWidgets('dark theme uses readable text and navigation colours', (
+    tester,
+  ) async {
+    final dark = AppTheme.dark();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(_FakeSettingsRepository()),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+        ],
+        child: MaterialApp(
+          theme: dark,
+          home: const OnboardingScreen(),
+        ),
+      ),
+    );
+
+    final title = tester.widget<Text>(find.text(S.onboardingTitle1));
+    expect(title.style?.color, dark.colorScheme.onSurface);
+
+    final selected = dark.navigationBarTheme.labelTextStyle?.resolve(<
+      WidgetState
+    >{WidgetState.selected})?.color;
+    final unselected = dark.navigationBarTheme.labelTextStyle?.resolve(<
+      WidgetState
+    >{})?.color;
+    expect(selected, dark.colorScheme.onPrimaryContainer);
+    expect(unselected, dark.colorScheme.onSurfaceVariant);
+  });
 }
