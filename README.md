@@ -1,28 +1,22 @@
 # CampusPilot
 
 CampusPilot is an offline-first Flutter app for university students. It keeps
-deadlines, attendance, grades, timetable and exams on one device. There are no
+deadlines, timetable and study documents on one device. There are no
 accounts, no network calls and no analytics — everything works in airplane
-mode and survives an app restart.
+mode and survives an app restart. Attendance and grade tracking are not part
+of this simplified release.
 
 ## Features
 
-- **Today** — overdue, due-today and next-7-days task groups, today's classes
-  with two-tap attendance, attendance overview and a heavy-workload warning.
-- **Courses** — name, code, credit hours, attendance threshold and target
-  grade; a grading scheme whose weights must total 100%; archive, delete and
-  copy courses into a new semester.
+- **Today** — overdue, due-today and next-7-days task groups, a header with
+  the local date and a heavy-workload warning.
+- **Courses** — name, code, credit hours and semester; archive, delete and
+  copy courses into a new semester. Each course has a Files tab.
 - **Tasks** — quick add with only three required fields, full editor, filters
   and search, completed view with restore, delete with 10-second undo.
 - **Reminders** — day-before reminder at a configurable time, an extra
   two-days-before reminder for quizzes and exams, an in-app reminder list and
   a banner when notification permission is denied.
-- **Attendance** — weekly class slots, session history, attended/absent/
-  cancelled/excused records, percentage, allowed absences and status labels.
-  Attendance seen on the university LMS can be entered manually for any date.
-- **Grades** — running grade, letter and points, per-category breakdown,
-  what-if calculator and credit-weighted semester GPA. Scores can also be
-  entered manually from the LMS.
 - **Timetable** — one uploaded picture of your weekly schedule, shown with
   pinch-to-zoom. Stored only on the device.
 - **Exams** — exam task, topic checklist with revision progress and countdown.
@@ -30,7 +24,7 @@ mode and survives an app restart.
   assignments. Files are picked from the device and stored locally; metadata
   lives in the database. Tap a file to open it in the system's app chooser
   (viewer selected from the file type), or use share/delete.
-- **Backup** — share one JSON file plus task/grade CSV files; import replaces
+- **Backup** — share one JSON file plus a tasks CSV file; import replaces
   all data after confirmation.
 
 ## Requirements
@@ -94,14 +88,6 @@ flutter build apk --release
 
 The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
 The release manifest declares no `INTERNET` permission.
-
-### Manual grades and attendance
-
-Open a course and use the **From LMS** button in the **Grades** or
-**Attendance** tab. A grade is saved as a completed, ungraded-type item linked
-to a grading category, so it immediately feeds the running grade and GPA.
-Manual attendance is stored against a hidden marker for the course (it never
-appears as a timetable session) and is included in the attendance percentage.
 
 ### Timetable
 

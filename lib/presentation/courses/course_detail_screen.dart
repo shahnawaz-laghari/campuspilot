@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/models/course.dart';
-import '../attendance/attendance_tab.dart';
-import '../grades/grades_tab.dart';
 import '../providers.dart';
 import '../strings.dart';
 import '../widgets/empty_state.dart';
@@ -28,7 +26,7 @@ class CourseDetailScreen extends ConsumerWidget {
     }
 
     return DefaultTabController(
-      length: 5,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: Text(course.code),
@@ -43,8 +41,6 @@ class CourseDetailScreen extends ConsumerWidget {
             isScrollable: true,
             tabs: [
               Tab(text: S.tasksTab),
-              Tab(text: S.gradesTab),
-              Tab(text: S.attendanceTab),
               Tab(text: S.settingsTab),
               Tab(text: S.filesTab),
             ],
@@ -53,8 +49,6 @@ class CourseDetailScreen extends ConsumerWidget {
         body: TabBarView(
           children: [
             CourseTasksTab(course: course),
-            GradesTab(course: course),
-            AttendanceTab(course: course),
             CourseSettingsTab(course: course),
             CourseFilesTab(course: course),
           ],

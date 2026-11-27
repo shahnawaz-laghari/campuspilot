@@ -36,17 +36,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     }
   }
 
-  Future<void> _exportCsv({required bool grades}) async {
+  Future<void> _exportTasksCsv() async {
     setState(() => _busy = true);
     try {
-      final repository = ref.read(backupRepositoryProvider);
-      final csv = grades
-          ? await repository.exportGradesCsv()
-          : await repository.exportTasksCsv();
-      await shareBackupText(
-        csv,
-        grades ? 'campuspilot-grades.csv' : 'campuspilot-tasks.csv',
-      );
+      final csv = await ref.read(backupRepositoryProvider).exportTasksCsv();
+      await shareBackupText(csv, 'campuspilot-tasks.csv');
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -117,15 +111,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: _busy ? null : () => _exportCsv(grades: false),
+            onPressed: _busy ? null : _exportTasksCsv,
             icon: const Icon(Icons.table_chart_outlined),
             label: const Text(S.exportTasksCsv),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : () => _exportCsv(grades: true),
-            icon: const Icon(Icons.table_chart_outlined),
-            label: const Text(S.exportGradesCsv),
           ),
           const Divider(height: 32),
           Text(S.importHelp, style: theme.textTheme.bodyMedium),
