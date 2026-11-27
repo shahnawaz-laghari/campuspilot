@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/models/attendance_record.dart';
+import '../domain/models/class_slot.dart';
 import '../domain/models/enums.dart';
 import '../domain/services/attendance_calculator.dart';
 import '../domain/services/reminder_planner.dart';
@@ -64,6 +65,56 @@ class AttendanceActions {
     } on Object {
       // Best effort only.
     }
+  }
+
+  /// Records attendance copied from the university LMS.
+  ///
+  /// A hidden slot with weekday 0 is used as the bucket for manual records. It
+  /// never generates timetable sessions, but the attendance calculator sees it.
+  Future<void> addManual({
+    required int courseId,
+    required String date,
+    required AttendanceStatus status,
+  }) async {
+    final slots = await _ref
+        .read(classSlotRepositoryProvider)
+        .getForCourse(courseId);
+    ClassSlot? marker;
+    for (final slot in slots) {
+      if (slot.weekday == 0) {
+        marker = slot;
+        break;
+      }
+    }
+    if (marker == null) {
+      final id = await _ref.read(classSlotRepositoryProvider).create(
+        ClassSlot(
+          courseId: courseId,
+          weekday: 0,
+          startMinutes: 0,
+          endMinutes: 0,
+          type: ClassType.lecture,
+        ),
+      );
+      final refreshed = await _ref
+          .read(classSlotRepositoryProvider)
+          .getForCourse(courseId);
+      for (final slot in refreshed) {
+        if (slot.id == id) {
+          marker = slot;
+          break;
+        }
+      }
+    }
+    final target = marker;
+    if (target == null) return;
+
+    await mark(
+      courseId: courseId,
+      classSlotId: target.id,
+      date: date,
+      status: status,
+    );
   }
 }
 

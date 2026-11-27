@@ -19,8 +19,10 @@ mode and survives an app restart.
   a banner when notification permission is denied.
 - **Attendance** — weekly class slots, session history, attended/absent/
   cancelled/excused records, percentage, allowed absences and status labels.
+  Attendance seen on the university LMS can be entered manually for any date.
 - **Grades** — running grade, letter and points, per-category breakdown,
-  what-if calculator and credit-weighted semester GPA.
+  what-if calculator and credit-weighted semester GPA. Scores can also be
+  entered manually from the LMS.
 - **Timetable** — one uploaded picture of your weekly schedule, shown with
   pinch-to-zoom. Stored only on the device.
 - **Exams** — exam task, topic checklist with revision progress and countdown.
@@ -92,6 +94,14 @@ flutter build apk --release
 
 The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
 The release manifest declares no `INTERNET` permission.
+
+### Manual grades and attendance
+
+Open a course and use the **From LMS** button in the **Grades** or
+**Attendance** tab. A grade is saved as a completed, ungraded-type item linked
+to a grading category, so it immediately feeds the running grade and GPA.
+Manual attendance is stored against a hidden marker for the course (it never
+appears as a timetable session) and is included in the attendance percentage.
 
 ### Timetable
 

@@ -78,6 +78,7 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 - [x] **8.3** Course attendance tab: percentage, held, attended, allowed absences, status chip, and a list of sessions with editing of past records (FR-ATT-06).
 - [x] **8.4** Attendance overview card on Today showing every course's label, with Warning and Shortage first.
 - [x] **8.5** Warning notification when a course becomes Warning (FR-ATT-05).
+- [x] **8.6** Manual attendance entry copied from the university LMS.
 - Done when: AC-05 and AC-06 pass.
 
 ## Phase 9: Grades (M5)
@@ -86,6 +87,7 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 - [x] **9.2** Course Grades tab: running grade, letter, per-category breakdown, handling of invalid weights.
 - [x] **9.3** What-if card: target grade input, required score or the "already achieved" and "not reachable" messages.
 - [x] **9.4** Grading scale editor in Settings; semester GPA screen (FR-GRD-05).
+- [x] **9.5** Manual grade entry copied from the university LMS.
 - Done when: AC-07 and AC-08 pass.
 
 ## Phase 10: Timetable, Campus Updates and Exams (M6, M7)
@@ -162,3 +164,4 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 | 2026-11-28 | Document bytes are excluded from JSON backup; only metadata lives in the database. | Backups are text JSON; embedding arbitrary binary files would bloat them and the files are device-local by design. This is documented in `README.md`. |
 | 2026-11-28 | Simplified the Timetable tab to one uploaded picture; removed the day/week editor, class-slot dialog and campus-update sheet from the UI. | The user asked to remove unnecessary things for now and just let students upload a picture of their timetable. Domain/data code for attendance remains intact, so existing data is not lost. |
 | 2026-11-28 | Added `open_filex` and an `ACTION_VIEW` query so tapping a stored file launches the OS app chooser for its MIME type. | The user wants PDFs, Word documents, images and other files to open in their native viewers. Browsers fall back to the share/download sheet. |
+| 2026-11-28 | Added manual **From LMS** entry for grades and attendance. Manual grades are stored as completed `TaskType.other` items with a category, so existing calculators handle them. Manual attendance uses a hidden weekday-0 class slot that never generates sessions. | The user copies numbers from the university LMS and wants them entered directly without creating homework or a weekly timetable. |

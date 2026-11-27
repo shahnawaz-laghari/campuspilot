@@ -13,7 +13,9 @@ import '../format.dart';
 import '../labels.dart';
 import '../providers.dart';
 import '../strings.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/status_chip.dart';
 
 class AttendanceTab extends ConsumerWidget {
@@ -49,6 +51,15 @@ class AttendanceTab extends ConsumerWidget {
       return a.slot.startMinutes.compareTo(b.slot.startMinutes);
     });
     final visible = sessions.take(40).toList();
+
+    final manualSlotIds = slots
+        .where((slot) => slot.weekday == 0)
+        .map((slot) => slot.id)
+        .toSet();
+    final manualRecords = records
+        .where((record) => manualSlotIds.contains(record.classSlotId))
+        .toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
 
     AttendanceRecord? recordFor(ClassSession session) {
       final date = encodeLocalDate(session.date);
@@ -108,12 +119,49 @@ class AttendanceTab extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: () => context.go('/timetable'),
-          icon: const Icon(Icons.calendar_month_outlined),
-          label: const Text(S.timetableTitle),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.go('/timetable'),
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: const Text(S.timetableTitle),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton.tonalIcon(
+                onPressed: () => _addManual(context, ref),
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text(S.fromLms),
+              ),
+            ),
+          ],
         ),
+        const SizedBox(height: 16),
+        Text(S.manualEntries, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        if (manualRecords.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              S.noManualEntries,
+              style: theme.textTheme.bodySmall,
+            ),
+          )
+        else
+          for (final record in manualRecords)
+            ListTile(
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              title: Text(Fmt.date(DateTime.parse(record.date))),
+              subtitle: Text(Labels.attendanceStatus(record.status)),
+              trailing: IconButton(
+                onPressed: () => _deleteManual(context, ref, record),
+                icon: const Icon(Icons.delete_outline),
+                tooltip: S.delete,
+              ),
+            ),
         const SizedBox(height: 16),
         Text(S.sessionHistory, style: theme.textTheme.titleMedium),
         const SizedBox(height: 4),
@@ -135,6 +183,88 @@ class AttendanceTab extends ConsumerWidget {
             ),
       ],
     );
+  }
+
+  Future<void> _addManual(BuildContext context, WidgetRef ref) async {
+    DateTime chosen = ref.read(toLocalProvider)(ref.read(clockProvider)());
+    AttendanceStatus status = AttendanceStatus.attended;
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text(S.manualAttendance),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  S.manualAttendanceHelp,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 12),
+                DateField(
+                  label: S.campusUpdateDate,
+                  value: chosen,
+                  onPicked: (value) => setState(() => chosen = value),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<AttendanceStatus>(
+                  initialValue: status,
+                  decoration: const InputDecoration(labelText: S.taskStatus),
+                  items: [
+                    for (final value in AttendanceStatus.values)
+                      DropdownMenuItem(
+                        value: value,
+                        child: Text(Labels.attendanceStatus(value)),
+                      ),
+                  ],
+                  onChanged: (value) => setState(
+                    () => status = value ?? AttendanceStatus.attended,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text(S.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text(S.save),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (saved != true || !context.mounted) return;
+    await ref.read(attendanceActionsProvider).addManual(
+      courseId: course.id,
+      date: encodeLocalDate(chosen),
+      status: status,
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text(S.attendanceSaved)));
+  }
+
+  Future<void> _deleteManual(
+    BuildContext context,
+    WidgetRef ref,
+    AttendanceRecord record,
+  ) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: S.delete,
+      body: '${Fmt.date(DateTime.parse(record.date))} · '
+          '${Labels.attendanceStatus(record.status)}',
+    );
+    if (!confirmed) return;
+    await ref.read(attendanceRepositoryProvider).delete(record.id);
   }
 }
 

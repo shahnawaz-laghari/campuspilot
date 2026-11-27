@@ -205,6 +205,12 @@ abstract final class S {
   static const cancelSession = 'Cancel session';
   static const attendanceWarning =
       'Your attendance in a course is close to the threshold.';
+  static const manualAttendance = 'Manual attendance';
+  static const manualEntries = 'Manual entries';
+  static const noManualEntries = 'No manual entries yet.';
+  static const manualAttendanceHelp =
+      'Enter the numbers shown by your university LMS for a date.';
+  static const attendanceSaved = 'Attendance saved.';
 
   // Grades
   static const runningGrade = 'Running grade';
@@ -222,6 +228,13 @@ abstract final class S {
   static const categoryBreakdown = 'Category breakdown';
   static const ungraded = 'Ungraded';
   static const enterScore = 'Add score';
+  static const fromLms = 'From LMS';
+  static const manualGrade = 'Manual grade';
+  static const manualGradeTitle = 'Grade name';
+  static const manualGradeHelp =
+      'Enter a score you saw on your university LMS.';
+  static const gradingCategory = 'Category';
+  static const gradeSaved = 'Grade saved.';
   static const semesterGpa = 'Semester GPA';
   static const gpaNoData = 'Add grades to see your GPA.';
   static const gradingScale = 'Grading scale';

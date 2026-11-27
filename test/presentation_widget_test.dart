@@ -15,6 +15,7 @@ import 'package:campuspilot_app/domain/repositories/settings_repository.dart';
 import 'package:campuspilot_app/domain/repositories/task_repository.dart';
 import 'package:campuspilot_app/domain/scheduler/reminder_scheduler.dart';
 import 'package:campuspilot_app/domain/services/reminder_planner.dart';
+import 'package:campuspilot_app/presentation/attendance/attendance_tab.dart';
 import 'package:campuspilot_app/presentation/courses/course_detail_screen.dart';
 import 'package:campuspilot_app/presentation/courses/course_files_tab.dart';
 import 'package:campuspilot_app/presentation/grades/grades_tab.dart';
@@ -555,5 +556,80 @@ void main() {
 
     expect(find.text(S.replacePicture), findsOneWidget);
     expect(find.text(S.noTimetableYet), findsNothing);
+  });
+
+  testWidgets('grades tab opens the manual LMS score dialog', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+          clockProvider.overrideWithValue(() => testNow),
+          coursesProvider.overrideWith(
+            (ref) => Stream.value([buildCourse()]),
+          ),
+          tasksProvider.overrideWith((ref) => Stream.value(const [])),
+          categoriesProvider(1).overrideWith(
+            (ref) => Stream.value([buildCategory(name: 'Final')]),
+          ),
+          taskRepositoryProvider.overrideWithValue(_FakeTaskRepository()),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(body: GradesTab(course: buildCourse())),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.fromLms));
+    await tester.pumpAndSettle();
+    expect(find.text(S.manualGrade), findsOneWidget);
+    expect(find.text(S.manualGradeHelp), findsOneWidget);
+  });
+
+  testWidgets('attendance tab opens the manual LMS dialog', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+          clockProvider.overrideWithValue(() => testNow),
+          coursesProvider.overrideWith(
+            (ref) => Stream.value([buildCourse()]),
+          ),
+          tasksProvider.overrideWith((ref) => Stream.value(const [])),
+          classSlotsProvider.overrideWith((ref) => Stream.value(const [])),
+          attendanceRecordsProvider.overrideWith(
+            (ref) => Stream.value(const []),
+          ),
+          campusUpdatesProvider.overrideWith(
+            (ref) => Stream.value(const []),
+          ),
+          activeSemesterProvider.overrideWith((ref) => Stream.value(null)),
+          attendanceRepositoryProvider.overrideWithValue(
+            _FakeAttendanceRepository(),
+          ),
+          classSlotRepositoryProvider.overrideWithValue(
+            _FakeClassSlotRepository(const []),
+          ),
+          toLocalProvider.overrideWithValue((utc) => utc),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(body: AttendanceTab(course: buildCourse())),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.fromLms));
+    await tester.pumpAndSettle();
+    expect(find.text(S.manualAttendance), findsOneWidget);
+    expect(find.text(S.manualAttendanceHelp), findsOneWidget);
   });
 }

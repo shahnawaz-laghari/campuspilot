@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/app_settings.dart';
 import '../../domain/models/course.dart';
+import '../../domain/models/enums.dart';
 import '../../domain/models/grading_category.dart';
 import '../../domain/models/grading_scale.dart';
 import '../../domain/models/task.dart';
@@ -90,10 +91,26 @@ class _GradesTabState extends ConsumerState<GradesTab> {
           for (final category in categories)
             _CategoryRow(category: category, tasks: tasks),
         const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: () => _addScore(context, ref, tasks, categories),
-          icon: const Icon(Icons.add),
-          label: const Text(S.enterScore),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _addScore(context, ref, tasks, categories),
+                icon: const Icon(Icons.add),
+                label: const Text(S.enterScore),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton.tonalIcon(
+                onPressed: categories.isEmpty
+                    ? null
+                    : () => _addManualGrade(context, ref, categories),
+                icon: const Icon(Icons.school_outlined),
+                label: const Text(S.fromLms),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 24),
         Text(S.whatIf, style: theme.textTheme.titleMedium),
@@ -148,6 +165,147 @@ class _GradesTabState extends ConsumerState<GradesTab> {
         maxScore: max,
         updatedAt: ref.read(clockProvider)(),
       ),
+    );
+  }
+
+  Future<void> _addManualGrade(
+    BuildContext context,
+    WidgetRef ref,
+    List<GradingCategory> categories,
+  ) async {
+    final result = await showDialog<(String, int, double, double)>(
+      context: context,
+      builder: (context) => _ManualGradeDialog(categories: categories),
+    );
+    if (result == null) return;
+
+    final (title, categoryId, score, max) = result;
+    final now = ref.read(clockProvider)();
+    await ref.read(taskRepositoryProvider).create(
+      Task(
+        courseId: widget.course.id,
+        title: title,
+        type: TaskType.other,
+        dueAt: now,
+        status: TaskStatus.completed,
+        categoryId: categoryId,
+        score: score,
+        maxScore: max,
+        reminderEnabled: false,
+        createdAt: now,
+        updatedAt: now,
+        completedAt: now,
+      ),
+    );
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(S.gradeSaved)));
+    }
+  }
+}
+
+class _ManualGradeDialog extends StatefulWidget {
+  const _ManualGradeDialog({required this.categories});
+
+  final List<GradingCategory> categories;
+
+  @override
+  State<_ManualGradeDialog> createState() => _ManualGradeDialogState();
+}
+
+class _ManualGradeDialogState extends State<_ManualGradeDialog> {
+  final _title = TextEditingController();
+  final _score = TextEditingController();
+  final _max = TextEditingController(text: '100');
+  late int _categoryId = widget.categories.first.id;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _score.dispose();
+    _max.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text(S.manualGrade),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              S.manualGradeHelp,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _title,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: S.manualGradeTitle),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              initialValue: _categoryId,
+              decoration: const InputDecoration(labelText: S.gradingCategory),
+              items: [
+                for (final category in widget.categories)
+                  DropdownMenuItem(
+                    value: category.id,
+                    child: Text(category.name),
+                  ),
+              ],
+              onChanged: (value) =>
+                  setState(() => _categoryId = value ?? widget.categories.first.id),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _score,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(labelText: S.taskScore),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _max,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(labelText: S.taskMaxScore),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text(S.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            final score = double.tryParse(_score.text.trim());
+            final max = double.tryParse(_max.text.trim());
+            final title = _title.text.trim().isEmpty
+                ? S.manualGrade
+                : _title.text.trim();
+            if (score == null || max == null || max <= 0) return;
+            Navigator.of(context).pop((title, _categoryId, score, max));
+          },
+          child: const Text(S.save),
+        ),
+      ],
     );
   }
 }
