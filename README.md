@@ -55,6 +55,13 @@ reminder list still works).
 flutter run -d chrome
 ```
 
+If debug mode stalls at `Waiting for connection from debug service on Chrome`,
+use release mode instead (hot reload is unavailable, but the UI is identical):
+
+```bash
+flutter run -d chrome --release
+```
+
 `web/sql-wasm.js` and `web/sql-wasm.wasm` are bundled locally, so no internet
 connection is needed after the app is served. Data persists across page reloads
 but is per-browser (not shared with the Android app).
