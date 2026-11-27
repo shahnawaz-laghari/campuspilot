@@ -11,6 +11,15 @@ import '../widgets/empty_state.dart';
 class TimetableScreen extends ConsumerWidget {
   const TimetableScreen({super.key});
 
+  Widget _emptyState(BuildContext context, WidgetRef ref) {
+    return EmptyState(
+      message: S.noTimetableYet,
+      icon: Icons.image_outlined,
+      actionLabel: S.addPicture,
+      onAction: () => _pickPicture(context, ref),
+    );
+  }
+
   Future<void> _pickPicture(BuildContext context, WidgetRef ref) async {
     final picked = await FilePicker.pickFiles(type: FileType.image);
     if (picked.isEmpty) return;
@@ -71,20 +80,10 @@ class TimetableScreen extends ConsumerWidget {
         ),
       ),
       body: picture.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => ErrorState(
-          message: S.errorBody,
-          onRetry: () => ref.invalidate(timetablePictureProvider),
-        ),
+        loading: () => _emptyState(context, ref),
+        error: (_, _) => _emptyState(context, ref),
         data: (bytes) {
-          if (bytes == null) {
-            return EmptyState(
-              message: S.noTimetableYet,
-              icon: Icons.image_outlined,
-              actionLabel: S.addPicture,
-              onAction: () => _pickPicture(context, ref),
-            );
-          }
+          if (bytes == null) return _emptyState(context, ref);
           return Column(
             children: [
               Expanded(

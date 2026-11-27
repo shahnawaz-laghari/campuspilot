@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'dart:convert';
 
@@ -370,6 +371,23 @@ void main() {
     expect(find.text(S.pickerHelp), findsOneWidget);
     expect(find.text(S.addPicture), findsOneWidget);
     expect(find.text(S.addDocument), findsOneWidget);
+  });
+
+  testWidgets('timetable shows the empty state while loading', (tester) async {
+    final loading = Completer<Uint8List?>();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          timetablePictureProvider.overrideWith((ref) => loading.future),
+        ],
+        child: MaterialApp(theme: AppTheme.light(), home: const TimetableScreen()),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(S.noTimetableYet), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('timetable screen shows an empty state then an uploaded image', (

@@ -12,8 +12,16 @@ class LocalTimetableRepository implements TimetableRepository {
 
   @override
   Future<Uint8List?> load() async {
-    final bytes = await _storage.read(_path);
-    return bytes.isEmpty ? null : bytes;
+    try {
+      final bytes = await _storage
+          .read(_path)
+          .timeout(const Duration(seconds: 3));
+      return bytes.isEmpty ? null : bytes;
+    } on Object {
+      // A missing or slow file is treated as "no picture yet"; the UI stays
+      // usable and the user can add one immediately.
+      return null;
+    }
   }
 
   @override
