@@ -8,13 +8,37 @@ import '../providers.dart';
 import '../strings.dart';
 import '../widgets/empty_state.dart';
 
-class CoursesScreen extends ConsumerWidget {
+class CoursesScreen extends ConsumerStatefulWidget {
   const CoursesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CoursesScreen> createState() => _CoursesScreenState();
+}
+
+class _CoursesScreenState extends ConsumerState<CoursesScreen> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final coursesAsync = ref.watch(coursesProvider);
     final courses = coursesAsync.value ?? const <Course>[];
+    final query = _query.trim().toLowerCase();
+    final visible = query.isEmpty
+        ? courses
+        : courses
+            .where(
+              (course) =>
+                  course.name.toLowerCase().contains(query) ||
+                  course.code.toLowerCase().contains(query),
+            )
+            .toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -32,31 +56,64 @@ class CoursesScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: const Text(S.addCourse),
       ),
-      body: coursesAsync.hasError
-          ? ErrorState(onRetry: () => ref.invalidate(coursesProvider))
-          : courses.isEmpty
-          ? const EmptyState(
-              message: S.noCoursesYet,
-              icon: Icons.menu_book_outlined,
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.only(bottom: 96),
-              itemCount: courses.length,
-              itemBuilder: (context, index) {
-                final course = courses[index];
-
-                return Card(
-                  child: ListTile(
-                    onTap: () => context.push('/courses/${course.id}'),
-                    title: Text('${course.code} · ${course.name}'),
-                    subtitle: Text(
-                      '${course.creditHours.toStringAsFixed(1)} credits'
-                      '${course.archived ? ' · ${S.archivedCourses}' : ''}',
-                    ),
-                  ),
-                );
-              },
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: S.searchCoursesHint,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.clear),
+                        tooltip: S.clearFilters,
+                        onPressed: () {
+                          _search.clear();
+                          setState(() => _query = '');
+                        },
+                      ),
+              ),
             ),
+          ),
+          Expanded(
+            child: coursesAsync.hasError
+                ? ErrorState(onRetry: () => ref.invalidate(coursesProvider))
+                : courses.isEmpty
+                ? const EmptyState(
+                    message: S.noCoursesYet,
+                    icon: Icons.menu_book_outlined,
+                  )
+                : visible.isEmpty
+                ? EmptyState(
+                    message: S.noMatchingCourses,
+                    icon: Icons.search_off_outlined,
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 96),
+                    itemCount: visible.length,
+                    itemBuilder: (context, index) {
+                      final course = visible[index];
+
+                      return Card(
+                        child: ListTile(
+                          onTap: () => context.push('/courses/${course.id}'),
+                          title: Text('${course.code} · ${course.name}'),
+                          subtitle: Text(
+                            '${course.creditHours.toStringAsFixed(1)} credits'
+                            '${course.archived ? ' · ${S.archivedCourses}' : ''}',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 

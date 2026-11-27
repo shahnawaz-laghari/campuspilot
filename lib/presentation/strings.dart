@@ -124,6 +124,8 @@ abstract final class S {
 
   // Courses
   static const coursesTitle = 'Courses';
+  static const searchCoursesHint = 'Search courses';
+  static const noMatchingCourses = 'No courses match your search.';
   static const addCourse = 'Add course';
   static const editCourse = 'Edit course';
   static const courseName = 'Course name';

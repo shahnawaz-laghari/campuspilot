@@ -11,6 +11,7 @@ import 'package:campuspilot_app/domain/scheduler/reminder_scheduler.dart';
 import 'package:campuspilot_app/domain/services/reminder_planner.dart';
 import 'package:campuspilot_app/presentation/courses/course_detail_screen.dart';
 import 'package:campuspilot_app/presentation/courses/course_files_tab.dart';
+import 'package:campuspilot_app/presentation/courses/courses_screen.dart';
 import 'package:campuspilot_app/presentation/providers.dart';
 import 'package:campuspilot_app/presentation/strings.dart';
 import 'package:campuspilot_app/presentation/theme.dart';
@@ -372,4 +373,33 @@ void main() {
     expect(find.text(S.noTimetableYet), findsNothing);
   });
 
+  testWidgets('courses search filters by code and name', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          coursesProvider.overrideWith(
+            (ref) => Stream.value([
+              buildCourse(id: 1, name: 'Algorithms', code: 'CS301'),
+              buildCourse(id: 2, name: 'Database Systems', code: 'DB201'),
+            ]),
+          ),
+        ],
+        child: MaterialApp(theme: AppTheme.light(), home: const CoursesScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('CS301 · Algorithms'), findsOneWidget);
+    expect(find.text('DB201 · Database Systems'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'CS301');
+    await tester.pumpAndSettle();
+    expect(find.text('DB201 · Database Systems'), findsNothing);
+    expect(find.text('CS301 · Algorithms'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'database');
+    await tester.pumpAndSettle();
+    expect(find.text('DB201 · Database Systems'), findsOneWidget);
+    expect(find.text('CS301 · Algorithms'), findsNothing);
+  });
 }
