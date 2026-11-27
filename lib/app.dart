@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../presentation/onboarding/onboarding_screen.dart';
+import '../presentation/providers.dart';
+import '../presentation/reminder_coordinator.dart';
+import '../presentation/router.dart';
+import '../presentation/semester_service.dart';
+import '../presentation/strings.dart';
+import '../presentation/theme.dart';
+import '../presentation/widgets/empty_state.dart';
+
+/// Root widget. Shows onboarding until it has been completed, then the router.
+class CampusPilotApp extends ConsumerStatefulWidget {
+  const CampusPilotApp({super.key});
+
+  @override
+  ConsumerState<CampusPilotApp> createState() => _CampusPilotAppState();
+}
+
+class _CampusPilotAppState extends ConsumerState<CampusPilotApp> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await ref.read(semesterServiceProvider).ensureActive();
+      await ref.read(reminderCoordinatorProvider).rescheduleAll();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = ref.watch(settingsProvider);
+    final router = ref.watch(routerProvider);
+
+    return settings.when(
+      loading: () => MaterialApp(
+        title: S.appName,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        home: const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+      ),
+      error: (error, stack) => MaterialApp(
+        title: S.appName,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        home: const Scaffold(body: ErrorState()),
+      ),
+      data: (value) {
+        if (!value.onboardingDone) {
+          return MaterialApp(
+            title: S.appName,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            home: const OnboardingScreen(),
+          );
+        }
+        return MaterialApp.router(
+          title: S.appName,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: ThemeMode.system,
+          routerConfig: router,
+          debugShowCheckedModeBanner: false,
+        );
+      },
+    );
+  }
+}
