@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/models/enums.dart';
 
-/// Flat, calm Material 3 theme: no shadows, no heavy borders, rounded surfaces.
+/// Modern, flat Material 3 theme with soft shadows on elevated surfaces.
 abstract final class AppTheme {
   static const seed = Color(0xFF00796B);
 
@@ -15,91 +15,181 @@ abstract final class AppTheme {
       seedColor: seed,
       brightness: brightness,
     );
+    final base = Typography.material2021(
+      platform: TargetPlatform.android,
+    ).black;
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       visualDensity: VisualDensity.standard,
       scaffoldBackgroundColor: scheme.surface,
+
+      textTheme: base.copyWith(
+        displaySmall: base.displaySmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.6,
+        ),
+        headlineSmall: base.headlineSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.4,
+        ),
+        titleLarge: base.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
+        ),
+        titleMedium: base.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.2,
+        ),
+        titleSmall: base.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+        labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+      ),
+
       appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+        toolbarHeight: 64,
         centerTitle: false,
         titleTextStyle: TextStyle(
           color: scheme.onSurface,
           fontSize: 20,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.2,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
         ),
       ),
+
       cardTheme: CardThemeData(
-        elevation: 0,
-        color: scheme.surfaceContainerLow,
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        elevation: 1,
+        shadowColor: scheme.shadow.withValues(alpha: 0.12),
+        surfaceTintColor: Colors.transparent,
+        color: scheme.surfaceContainerLowest,
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         clipBehavior: Clip.antiAlias,
       ),
+
       listTileTheme: ListTileThemeData(
-        minVerticalPadding: 12,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        minVerticalPadding: 14,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
+
       navigationBarTheme: NavigationBarThemeData(
-        elevation: 0,
-        backgroundColor: scheme.surfaceContainerLow,
+        elevation: 1,
+        shadowColor: scheme.shadow.withValues(alpha: 0.10),
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: scheme.surfaceContainerLowest,
         indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
         ),
         labelTextStyle: WidgetStateProperty.all(
-          const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+          const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         ),
       ),
+
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        elevation: 3,
+        hoverElevation: 5,
+        focusElevation: 5,
+        highlightElevation: 6,
+        backgroundColor: scheme.primaryContainer,
+        foregroundColor: scheme.onPrimaryContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerLowest,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        fillColor: scheme.surfaceContainerLow,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: scheme.outlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: scheme.primary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: scheme.error),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
-          vertical: 12,
+          vertical: 14,
         ),
         isDense: false,
       ),
+
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           elevation: 0,
           minimumSize: const Size(64, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           elevation: 0,
-          minimumSize: const Size(48, 48),
+          minimumSize: const Size(64, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(64, 48),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          foregroundColor: scheme.onSurfaceVariant,
+        ),
+      ),
+
+      chipTheme: ChipThemeData(
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        side: BorderSide.none,
+        labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: scheme.primary,
+        unselectedLabelColor: scheme.onSurfaceVariant,
+        indicatorColor: scheme.primary,
+        indicatorSize: TabBarIndicatorSize.label,
+        dividerColor: Colors.transparent,
+      ),
       dividerTheme: DividerThemeData(
-        color: scheme.outlineVariant,
+        color: scheme.outlineVariant.withValues(alpha: 0.5),
         space: 1,
         thickness: 1,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
     );
   }
 }

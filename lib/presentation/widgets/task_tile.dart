@@ -42,16 +42,29 @@ class TaskTile extends StatelessWidget {
       button: onTap != null,
       label: '${task.title}, ${subtitleParts.join(', ')}'
           '${overdue ? ', ${S.overdueLabel}' : ''}',
-      child: ListTile(
-        onTap: onTap,
-        minVerticalPadding: 12,
-        leading: Icon(
-          Labels.taskTypeIcon(task.type),
-          color: overdue
-              ? theme.colorScheme.error
-              : theme.colorScheme.onSurfaceVariant,
-        ),
-        title: Text(
+      child: Card(
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: ListTile(
+          onTap: onTap,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          leading: Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: overdue
+                  ? theme.colorScheme.errorContainer
+                  : theme.colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Labels.taskTypeIcon(task.type),
+              size: 21,
+              color: overdue
+                  ? theme.colorScheme.onErrorContainer
+                  : theme.colorScheme.onSecondaryContainer,
+            ),
+          ),
+          title: Text(
           task.title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
@@ -96,7 +109,8 @@ class TaskTile extends StatelessWidget {
                 ],
               ],
             ),
-      ),
+          ),
+        ),
     );
   }
 }

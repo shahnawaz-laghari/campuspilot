@@ -46,6 +46,7 @@ abstract final class S {
 
   // Today
   static const todayTitle = 'Today';
+  static const todaySubtitle = 'Everything you need to focus on';
   static const groupOverdue = 'Overdue';
   static const groupDueToday = 'Due Today';
   static const groupNext7Days = 'Next 7 Days';
@@ -275,6 +276,8 @@ abstract final class S {
 
   // More / settings / backup
   static const moreTitle = 'More';
+  static const organise = 'Organise';
+  static const manage = 'Manage';
   static const settingsTitle = 'Settings';
   static const reminders = 'Reminders';
   static const reminderTime = 'Reminder time';

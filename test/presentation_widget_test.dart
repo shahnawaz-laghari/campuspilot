@@ -275,11 +275,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Overdue (1)'), findsOneWidget);
-    expect(find.text('Due Today (1)'), findsOneWidget);
     expect(find.text(S.notificationsOffTitle), findsOneWidget);
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -700));
     await tester.pumpAndSettle();
+    expect(find.text('Due Today (1)'), findsOneWidget);
     expect(find.text('Next 7 Days (2)'), findsOneWidget);
     expect(find.text('Tomorrow task'), findsWidgets);
     expect(find.text('Next week task'), findsWidgets);
