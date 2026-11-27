@@ -10,6 +10,7 @@ import 'package:campuspilot_app/domain/models/app_settings.dart';
 import 'package:campuspilot_app/domain/models/enums.dart';
 import 'package:campuspilot_app/domain/repositories/settings_repository.dart';
 import 'package:campuspilot_app/domain/services/attendance_calculator.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fixtures.dart';
@@ -25,6 +26,8 @@ class _MemorySettings implements SettingsRepository {
 }
 
 void main() {
+  // Each test opens its own isolated in-memory database; the warning is safe.
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   late AppDatabase db;
   late DriftSemesterRepository semesters;
   late DriftCourseRepository courses;
