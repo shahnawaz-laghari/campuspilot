@@ -80,7 +80,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               ),
           ],
           if (courses.isNotEmpty) _AttendanceOverview(courses: courses),
-          if (!hasAnything)
+          if (courses.isEmpty && tasks.isEmpty && sessions.isEmpty)
+            const EmptyState(
+              message: S.noCoursesYet,
+              icon: Icons.menu_book_outlined,
+            )
+          else if (!hasAnything)
             const EmptyState(
               message: S.noTasksYet,
               icon: Icons.task_alt_outlined,

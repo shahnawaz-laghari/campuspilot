@@ -13,12 +13,16 @@ import 'package:campuspilot_app/domain/repositories/settings_repository.dart';
 import 'package:campuspilot_app/domain/repositories/task_repository.dart';
 import 'package:campuspilot_app/domain/scheduler/reminder_scheduler.dart';
 import 'package:campuspilot_app/domain/services/reminder_planner.dart';
+import 'package:campuspilot_app/presentation/courses/course_detail_screen.dart';
+import 'package:campuspilot_app/presentation/grades/grades_tab.dart';
 import 'package:campuspilot_app/presentation/providers.dart';
 import 'package:campuspilot_app/presentation/strings.dart';
 import 'package:campuspilot_app/presentation/theme.dart';
+import 'package:campuspilot_app/presentation/tasks/task_detail_screen.dart';
 import 'package:campuspilot_app/presentation/today/quick_add_sheet.dart';
 import 'package:campuspilot_app/presentation/today/today_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,6 +55,8 @@ class _FakeScheduler implements ReminderScheduler {
 
 class _FakeTaskRepository implements TaskRepository {
   final created = <Task>[];
+  final deleted = <int>[];
+  final restored = <Task>[];
 
   @override
   Future<int> create(Task task) async {
@@ -59,7 +65,7 @@ class _FakeTaskRepository implements TaskRepository {
   }
 
   @override
-  Future<void> delete(int id) async {}
+  Future<void> delete(int id) async => deleted.add(id);
 
   @override
   Future<List<Task>> getAll() async => created;
@@ -71,7 +77,7 @@ class _FakeTaskRepository implements TaskRepository {
   Future<List<Task>> getForCourse(int courseId) async => created;
 
   @override
-  Future<void> restore(Task task) async {}
+  Future<void> restore(Task task) async => restored.add(task);
 
   @override
   Future<void> update(Task task) async {}
@@ -349,5 +355,134 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('100.0%'), findsWidgets);
+  });
+
+  testWidgets('task delete offers undo and restores the task', (tester) async {
+    final tasks = _FakeTaskRepository();
+    final task = buildTask(id: 1, title: 'Delete me');
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(body: Text('home')),
+        ),
+        GoRoute(
+          path: '/tasks/:id',
+          builder: (context, state) => TaskDetailScreen(
+            taskId: int.parse(state.pathParameters['id']!),
+          ),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+          clockProvider.overrideWithValue(() => testNow),
+          coursesProvider.overrideWith(
+            (ref) => Stream.value([buildCourse()]),
+          ),
+          tasksProvider.overrideWith((ref) => Stream.value([task])),
+          categoriesProvider(1).overrideWith((ref) => Stream.value(const [])),
+          taskRepositoryProvider.overrideWithValue(tasks),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    router.push('/tasks/1');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    expect(find.text(S.deleteTaskTitle), findsOneWidget);
+
+    await tester.tap(find.text(S.delete));
+    await tester.pumpAndSettle();
+    expect(tasks.deleted, [1]);
+    expect(find.text(S.taskDeleted), findsOneWidget);
+
+    await tester.tap(find.text(S.undo));
+    await tester.pumpAndSettle();
+    expect(tasks.restored, hasLength(1));
+    expect(tasks.restored.single.title, 'Delete me');
+  });
+
+  testWidgets('main screens do not overflow at 1.5x text scale', (tester) async {
+    final course = buildCourse();
+    final task = buildTask(id: 1, title: 'A fairly long task title for scale');
+    final router = GoRouter(
+      initialLocation: '/today',
+      routes: [
+        GoRoute(
+          path: '/today',
+          builder: (context, state) => const TodayScreen(),
+        ),
+        GoRoute(
+          path: '/course',
+          builder: (context, state) => CourseDetailScreen(courseId: 1),
+        ),
+        GoRoute(
+          path: '/grades',
+          builder: (context, state) => Scaffold(
+            appBar: AppBar(title: const Text(S.gradesTab)),
+            body: GradesTab(course: course),
+          ),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+          clockProvider.overrideWithValue(() => testNow),
+          coursesProvider.overrideWith((ref) => Stream.value([course])),
+          tasksProvider.overrideWith((ref) => Stream.value([task])),
+          classSlotsProvider.overrideWith((ref) => Stream.value(const [])),
+          attendanceRecordsProvider.overrideWith(
+            (ref) => Stream.value(const []),
+          ),
+          campusUpdatesProvider.overrideWith(
+            (ref) => Stream.value(const []),
+          ),
+          categoriesProvider(1).overrideWith((ref) => Stream.value(const [])),
+          activeSemesterProvider.overrideWith((ref) => Stream.value(null)),
+          todaySessionsProvider.overrideWith((ref) => const <TodaySession>[]),
+          workloadWarningProvider.overrideWith((ref) => null),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(1.5),
+            ),
+            child: child!,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    router.go('/course');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    router.go('/grades');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

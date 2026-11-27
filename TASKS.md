@@ -122,7 +122,7 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 
 | AC | Result | Evidence |
 | --- | --- | --- |
-| AC-01 | Pass (automated part) | `test/presentation_widget_test.dart`: quick add saves with only title, course and a default due date. Manual timing on a device still required. |
+| AC-01 | Pass (automated part) | `test/presentation_widget_test.dart`: quick add saves with only title, course and a default due date; delete shows Undo and restores the task. Manual timing on a device still required. |
 | AC-02 | Pass | `test/domain/overdue_checker_test.dart` (4 boundary cases). |
 | AC-03 | Pass | `test/domain/task_filter_test.dart` (each filter, combined, search). |
 | AC-04 | Pass | `test/domain/reminder_planner_test.dart` + Today widget test with denied permission banner and in-app reminder list. |
@@ -133,7 +133,7 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 | AC-11 | Pass | `test/data/repository_test.dart`: copying a semester copies courses and grading schemes only. |
 | AC-12 | Pending manual device run | Airplane-mode and restart checks are in `TESTING.md` section 5; no device was available in this environment. |
 | AC-13 | Pass | `test/data/repository_test.dart`: export then import into an empty database restores identical data. |
-| AC-14 | Pass | `.github/workflows/ci.yml` runs analyze + `flutter test --coverage`; domain coverage measured at 90.5%. |
+| AC-14 | Pass | `.github/workflows/ci.yml` runs analyze + `flutter test --coverage`; domain coverage measured at 90.6%. |
 | AC-15 | Pending manual usability run | Requires five users on a real device; see `TESTING.md` section 5 item 10. |
 
 ## Decisions Log
@@ -151,3 +151,6 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 | 2026-11-27 | Notification failures (denied permission, plugin errors) are swallowed by the coordinator; the in-app reminder list remains available. | SPEC FR-REM-06 requires no crash and a usable fallback. |
 | 2026-11-27 | Manual device checks (AC-12, AC-15) and the 1.5x font-size walkthrough could not be executed here because no Android device/emulator was available. | Recorded honestly in the Verification Log; all other acceptance criteria are covered by automated tests. |
 | 2026-11-27 | Added Chrome/web support with a sql.js-backed drift database, no-op notification stubs and share-by-text. | The user explicitly wanted to test the UI in Chrome. Android remains the primary target; web data is browser-local and notifications stay in-app. |
+| 2026-11-28 | Flattened the UI: zero-elevation cards/app bars, rounded 12dp surfaces, no shadows, simple filled inputs and compact navigation. | The user asked for a minimal, flat, modern and easy-to-understand interface. All features and accessibility rules are unchanged. |
+| 2026-11-28 | The task Undo snackbar now captures repositories before popping the screen. | `ref.read` after unmount threw in a widget test; capturing the providers first makes Undo safe in the real app too. |
+| 2026-11-28 | Added the two remaining widget tests from `TESTING.md` section 3 (Undo, 1.5x text scale). | Completion of the documented verification suite. |

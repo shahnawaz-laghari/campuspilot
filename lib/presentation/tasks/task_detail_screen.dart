@@ -172,8 +172,10 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
 
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    await ref.read(taskRepositoryProvider).delete(task.id);
-    await ref.read(reminderCoordinatorProvider).cancelTask(task);
+    final repository = ref.read(taskRepositoryProvider);
+    final coordinator = ref.read(reminderCoordinatorProvider);
+    await repository.delete(task.id);
+    await coordinator.cancelTask(task);
 
     navigator.pop();
     messenger.showSnackBar(
@@ -183,8 +185,8 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
         action: SnackBarAction(
           label: S.undo,
           onPressed: () async {
-            await ref.read(taskRepositoryProvider).restore(task);
-            await ref.read(reminderCoordinatorProvider).syncTask(task);
+            await repository.restore(task);
+            await coordinator.syncTask(task);
           },
         ),
       ),
