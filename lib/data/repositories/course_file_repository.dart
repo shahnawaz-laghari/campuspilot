@@ -150,6 +150,15 @@ class DriftCourseFileRepository implements CourseFileRepository {
   }
 
   @override
+  Future<String> localPath(int id) async {
+    final row = await (_db.select(_db.courseFileRows)
+          ..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row == null) return '';
+    return _storage.resolvePath(row.storedPath);
+  }
+
+  @override
   Future<void> renameFile(int id, String name) async {
     await (_db.update(_db.courseFileRows)..where((t) => t.id.equals(id))).write(
       CourseFileRowsCompanion(name: Value(name)),

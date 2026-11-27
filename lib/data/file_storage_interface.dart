@@ -7,5 +7,8 @@ abstract class FileStorage {
 
   Future<Uint8List> read(String relativePath);
 
+  /// Returns a path the platform can hand to an external viewer.
+  Future<String> resolvePath(String relativePath);
+
   Future<void> delete(String relativePath);
 }

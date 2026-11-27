@@ -37,6 +37,10 @@ class LocalFileStorage implements FileStorage {
       _file(relativePath).then((file) => file.readAsBytes());
 
   @override
+  Future<String> resolvePath(String relativePath) =>
+      _file(relativePath).then((file) => file.path);
+
+  @override
   Future<void> delete(String relativePath) async {
     final file = await _file(relativePath);
     if (await file.exists()) await file.delete();

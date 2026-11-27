@@ -17,6 +17,9 @@ class FakeFileStorage implements FileStorage {
       files[relativePath] ?? Uint8List(0);
 
   @override
+  Future<String> resolvePath(String relativePath) async => relativePath;
+
+  @override
   Future<void> delete(String relativePath) async {
     files.remove(relativePath);
   }

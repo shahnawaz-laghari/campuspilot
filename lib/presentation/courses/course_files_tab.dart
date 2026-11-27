@@ -6,7 +6,9 @@ import 'package:share_plus/share_plus.dart';
 import '../../domain/models/course.dart';
 import '../../domain/models/course_file.dart';
 import '../../domain/models/course_folder.dart';
+import '../../domain/services/mime_types.dart';
 import '../format.dart';
+import '../files/file_opener.dart';
 import '../providers.dart';
 import '../strings.dart';
 import '../widgets/confirm_dialog.dart';
@@ -120,6 +122,7 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
                       for (final file in visibleFiles)
                         Card(
                           child: ListTile(
+                            onTap: () => _open(file),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 6,
@@ -279,7 +282,7 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
           folderId: _folderId,
           name: file.name,
           bytes: bytes,
-          mimeType: file.extension == null ? null : 'application/octet-stream',
+          mimeType: mimeForFileName(file.name),
           nowUtc: ref.read(clockProvider)(),
         );
         added++;
@@ -293,6 +296,26 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
         content: Text(added == 0 ? S.uploadFailed : S.fileAdded),
       ),
     );
+  }
+
+  Future<void> _open(CourseFile file) async {
+    try {
+      final repository = ref.read(courseFileRepositoryProvider);
+      final path = await repository.localPath(file.id);
+      final bytes = await repository.readFile(file.id);
+      await openDocument(
+        path: path,
+        name: file.name,
+        mimeType: file.mimeType ?? mimeForFileName(file.name),
+        bytes: bytes,
+      );
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(S.openFailed)));
+      }
+    }
   }
 
   Future<void> _share(CourseFile file) async {

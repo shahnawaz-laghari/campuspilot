@@ -26,7 +26,8 @@ mode and survives an app restart.
 - **Exams** — exam task, topic checklist with revision progress and countdown.
 - **Course files** — nested folders per course for lecture notes, labs and
   assignments. Files are picked from the device and stored locally; metadata
-  lives in the database. Tap a file to share it, or delete it with confirmation.
+  lives in the database. Tap a file to open it in the system's app chooser
+  (viewer selected from the file type), or use share/delete.
 - **Backup** — share one JSON file plus task/grade CSV files; import replaces
   all data after confirmation.
 

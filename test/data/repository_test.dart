@@ -368,6 +368,7 @@ void main() {
     expect(saved.sizeLabel, '4 B');
     expect((await files.watchFiles(courseId).first).length, 1);
     expect(await files.readFile(saved.id), [1, 2, 3, 4]);
+    expect(await files.localPath(saved.id), contains('lecture.pdf'));
 
     await files.deleteFolder(folderId);
 

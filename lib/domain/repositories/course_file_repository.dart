@@ -32,6 +32,9 @@ abstract class CourseFileRepository {
 
   Future<Uint8List> readFile(int id);
 
+  /// Absolute platform path (or browser key) for opening in an external app.
+  Future<String> localPath(int id);
+
   Future<void> renameFile(int id, String name);
 
   Future<void> deleteFile(int id);

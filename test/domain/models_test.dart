@@ -1,6 +1,7 @@
 import 'package:campuspilot_app/domain/models/app_settings.dart';
 import 'package:campuspilot_app/domain/models/course_file.dart';
 import 'package:campuspilot_app/domain/models/course_folder.dart';
+import 'package:campuspilot_app/domain/services/mime_types.dart';
 import 'package:campuspilot_app/domain/models/enums.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -122,5 +123,15 @@ void main() {
     expect(file.sizeLabel, '2.0 KB');
     expect(file.copyWith(clearFolder: true).folderId, isNull);
     expect(file.copyWith(clearMime: true).mimeType, isNull);
+  });
+
+  test('mimeForFileName detects common study file formats', () {
+    expect(mimeForFileName('lecture.PDF'), 'application/pdf');
+    expect(
+      mimeForFileName(' essay.docx '),
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    );
+    expect(mimeForFileName('photo.jpg'), 'image/jpeg');
+    expect(mimeForFileName('notes'), 'application/octet-stream');
   });
 }

@@ -42,6 +42,9 @@ class FakeCourseFileRepository implements CourseFileRepository {
   Future<List<CourseFolder>> getFolders(int courseId) async => const [];
 
   @override
+  Future<String> localPath(int id) async => '';
+
+  @override
   Future<Uint8List> readFile(int id) async => Uint8List(0);
 
   @override

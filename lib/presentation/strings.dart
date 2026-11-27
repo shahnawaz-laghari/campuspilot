@@ -158,6 +158,7 @@ abstract final class S {
   static const fileDeleted = 'File deleted.';
   static const openFile = 'Open';
   static const shareFile = 'Share';
+  static const openFailed = 'No app could open this file.';
   static const uploadFailed = 'Could not add that file.';
   static const gradingScheme = 'Grading scheme';
   static const gradingSchemeTotal = 'Total';

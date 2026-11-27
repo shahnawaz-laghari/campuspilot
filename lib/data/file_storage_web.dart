@@ -28,6 +28,9 @@ class LocalFileStorage implements FileStorage {
   }
 
   @override
+  Future<String> resolvePath(String relativePath) async => relativePath;
+
+  @override
   Future<void> delete(String relativePath) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key(relativePath));
