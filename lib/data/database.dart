@@ -1,9 +1,7 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+
+import 'database_executor.dart'
+    if (dart.library.html) 'database_executor_web.dart';
 
 import 'tables.dart';
 
@@ -25,18 +23,11 @@ part 'database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  /// Opens the on-device database file.
-  AppDatabase.file()
-    : super(
-        LazyDatabase(() async {
-          final dir = await getApplicationDocumentsDirectory();
-          final file = File(p.join(dir.path, 'campuspilot.sqlite'));
-          return NativeDatabase.createInBackground(file);
-        }),
-      );
+  /// Opens the on-device database file (or browser storage on web).
+  AppDatabase.file() : super(createFileExecutor());
 
   /// In-memory database for tests.
-  AppDatabase.memory() : super(NativeDatabase.memory());
+  AppDatabase.memory() : super(createMemoryExecutor());
 
   @override
   int get schemaVersion => 1;

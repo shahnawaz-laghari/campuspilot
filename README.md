@@ -45,6 +45,20 @@ flutter run
 The first launch creates an active semester ("My Semester") automatically and
 shows three skippable onboarding screens.
 
+## Run in Chrome (web)
+
+Web support is available for UI testing. It uses a sql.js-backed drift database
+stored in browser local storage; native notifications are disabled (the in-app
+reminder list still works).
+
+```bash
+flutter run -d chrome
+```
+
+`web/sql-wasm.js` and `web/sql-wasm.wasm` are bundled locally, so no internet
+connection is needed after the app is served. Data persists across page reloads
+but is per-browser (not shared with the Android app).
+
 ## Test
 
 ```bash

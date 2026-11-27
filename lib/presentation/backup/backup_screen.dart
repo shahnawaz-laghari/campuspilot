@@ -1,12 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
+import 'backup_share_io.dart'
+    if (dart.library.html) 'backup_share_web.dart';
 import '../providers.dart';
 import '../strings.dart';
 import '../widgets/confirm_dialog.dart';
@@ -21,34 +20,11 @@ class BackupScreen extends ConsumerStatefulWidget {
 class _BackupScreenState extends ConsumerState<BackupScreen> {
   bool _busy = false;
 
-  Future<void> _shareText(String content, String fileName) async {
-    setState(() => _busy = true);
-    try {
-      final directory = await getTemporaryDirectory();
-      final file = File('${directory.path}/$fileName');
-      await file.writeAsString(content);
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          subject: fileName,
-        ),
-      );
-    } on Object {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text(S.exportFailed)));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   Future<void> _exportJson() async {
     setState(() => _busy = true);
     try {
       final json = await ref.read(backupRepositoryProvider).exportJson();
-      await _shareText(json, 'campuspilot-backup.json');
+      await shareBackupText(json, 'campuspilot-backup.json');
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -67,7 +43,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       final csv = grades
           ? await repository.exportGradesCsv()
           : await repository.exportTasksCsv();
-      await _shareText(
+      await shareBackupText(
         csv,
         grades ? 'campuspilot-grades.csv' : 'campuspilot-tasks.csv',
       );
