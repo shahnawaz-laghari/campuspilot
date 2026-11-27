@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'dart:convert';
+
 import 'package:campuspilot_app/domain/models/app_settings.dart';
 import 'package:campuspilot_app/domain/models/attendance_record.dart';
 import 'package:campuspilot_app/domain/models/campus_update.dart';
@@ -20,6 +22,7 @@ import 'package:campuspilot_app/presentation/providers.dart';
 import 'package:campuspilot_app/presentation/strings.dart';
 import 'package:campuspilot_app/presentation/theme.dart';
 import 'package:campuspilot_app/presentation/tasks/task_detail_screen.dart';
+import 'package:campuspilot_app/presentation/timetable/timetable_screen.dart';
 import 'package:campuspilot_app/presentation/today/quick_add_sheet.dart';
 import 'package:campuspilot_app/presentation/today/today_screen.dart';
 import 'package:flutter/material.dart';
@@ -517,5 +520,40 @@ void main() {
     expect(find.text(S.addFile), findsOneWidget);
     expect(find.text(S.filesHelp), findsOneWidget);
     expect(find.text(S.noFilesHere), findsOneWidget);
+  });
+
+  testWidgets('timetable screen shows an empty state then an uploaded image', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          timetablePictureProvider.overrideWith((ref) => Future.value(null)),
+        ],
+        child: MaterialApp(theme: AppTheme.light(), home: const TimetableScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(S.noTimetableYet), findsOneWidget);
+    expect(find.text(S.addPicture), findsWidgets);
+  });
+
+  testWidgets('timetable screen shows an uploaded picture', (tester) async {
+    final bytes = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          timetablePictureProvider.overrideWith((ref) => Future.value(bytes)),
+        ],
+        child: MaterialApp(theme: AppTheme.light(), home: const TimetableScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.replacePicture), findsOneWidget);
+    expect(find.text(S.noTimetableYet), findsNothing);
   });
 }

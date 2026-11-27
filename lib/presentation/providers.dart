@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -12,6 +14,7 @@ import '../data/repositories/course_file_repository.dart';
 import '../data/repositories/exam_repository.dart';
 import '../data/repositories/semester_repository.dart';
 import '../data/repositories/task_repository.dart';
+import '../data/repositories/timetable_repository.dart';
 import '../data/settings_store.dart';
 import '../domain/models/app_settings.dart';
 import '../domain/models/attendance_record.dart';
@@ -36,6 +39,7 @@ import '../domain/repositories/exam_repository.dart';
 import '../domain/repositories/semester_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/task_repository.dart';
+import '../domain/repositories/timetable_repository.dart';
 import '../domain/scheduler/reminder_scheduler.dart';
 import '../domain/services/attendance_calculator.dart';
 import '../domain/services/gpa_calculator.dart';
@@ -125,6 +129,14 @@ final courseFileRepositoryProvider = Provider<CourseFileRepository>((ref) {
     ref.watch(databaseProvider),
     ref.watch(fileStorageProvider),
   );
+});
+
+final timetableRepositoryProvider = Provider<TimetableRepository>((ref) {
+  return LocalTimetableRepository(ref.watch(fileStorageProvider));
+});
+
+final timetablePictureProvider = FutureProvider<Uint8List?>((ref) {
+  return ref.watch(timetableRepositoryProvider).load();
 });
 
 final taskRepositoryProvider = Provider<TaskRepository>(

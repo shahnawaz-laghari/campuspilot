@@ -21,9 +21,8 @@ mode and survives an app restart.
   cancelled/excused records, percentage, allowed absences and status labels.
 - **Grades** — running grade, letter and points, per-category breakdown,
   what-if calculator and credit-weighted semester GPA.
-- **Timetable** — day and week views with the next class highlighted and
-  per-date campus updates (cancelled, room changed, rescheduled, quiz
-  announced, deadline extended).
+- **Timetable** — one uploaded picture of your weekly schedule, shown with
+  pinch-to-zoom. Stored only on the device.
 - **Exams** — exam task, topic checklist with revision progress and countdown.
 - **Course files** — nested folders per course for lecture notes, labs and
   assignments. Files are picked from the device and stored locally; metadata
@@ -92,6 +91,14 @@ flutter build apk --release
 
 The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
 The release manifest declares no `INTERNET` permission.
+
+### Timetable
+
+For now the Timetable tab is intentionally simple: tap **Add picture** to pick
+an image (photo or screenshot) of your schedule. It is stored in the same
+device-local storage as course documents. You can zoom the image, replace it,
+or remove it with confirmation. The earlier class-slot editor and campus-update
+screens have been removed from the UI.
 
 ### Course documents
 

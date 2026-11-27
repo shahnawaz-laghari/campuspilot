@@ -94,6 +94,7 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 - [x] **10.2** Campus update sheet: Cancelled, Room Changed, Rescheduled, Quiz Announced, Deadline Extended, per date. Cancelled sets the session to Cancelled. Quiz Announced offers to create a quiz task. Deadline Extended edits a chosen task. Done when: AC-09 passes.
 - [x] **10.3** Exam planner: create exam (also creates an exam task), topic checklist with revision percentage, countdown in days.
 - [x] **10.4** Workload warning card on Today. Done when: AC-10 passes.
+- [x] **10.5** Simplify the Timetable tab to one uploaded, device-local picture of the schedule (added by user request).
 
 ## Phase 11: Data, Onboarding and Polish (M8)
 
@@ -159,3 +160,4 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 | 2026-11-28 | Dark theme now uses `Typography.material2021().white`; onboarding text colours are explicit and the navigation bar resolves selected/unselected colours. | Screenshots showed black text on dark green cards and low-contrast navigation labels because the light text palette was used for dark mode. |
 | 2026-11-28 | Added per-course document libraries: nested folders and files with metadata in drift and bytes in app-local storage (app documents dir on native, SharedPreferences/localStorage on web). | The user wants to keep lecture/lab/assignment documents organised by subject. Files never leave the device; schema upgraded to version 2. |
 | 2026-11-28 | Document bytes are excluded from JSON backup; only metadata lives in the database. | Backups are text JSON; embedding arbitrary binary files would bloat them and the files are device-local by design. This is documented in `README.md`. |
+| 2026-11-28 | Simplified the Timetable tab to one uploaded picture; removed the day/week editor, class-slot dialog and campus-update sheet from the UI. | The user asked to remove unnecessary things for now and just let students upload a picture of their timetable. Domain/data code for attendance remains intact, so existing data is not lost. |

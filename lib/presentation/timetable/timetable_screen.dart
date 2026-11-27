@@ -1,345 +1,118 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/models/class_slot.dart';
-import '../../domain/models/course.dart';
-import '../../domain/models/enums.dart';
-import '../../domain/services/local_date.dart';
-import '../attendance_actions.dart';
-import '../format.dart';
-import '../labels.dart';
 import '../providers.dart';
 import '../strings.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_state.dart';
-import 'campus_update_sheet.dart';
-import 'class_slot_dialog.dart';
 
-class TimetableScreen extends ConsumerStatefulWidget {
+/// A deliberately simple timetable: one picture the student uploads.
+class TimetableScreen extends ConsumerWidget {
   const TimetableScreen({super.key});
 
-  @override
-  ConsumerState<TimetableScreen> createState() => _TimetableScreenState();
-}
+  Future<void> _pickPicture(BuildContext context, WidgetRef ref) async {
+    final picked = await FilePicker.pickFiles(type: FileType.image);
+    if (picked.isEmpty) return;
+    final bytes = await picked.first.readAsBytes();
+    if (!context.mounted) return;
 
-class _TimetableScreenState extends ConsumerState<TimetableScreen> {
-  bool _weekView = false;
-  DateTime _selected = DateTime.now();
+    await ref.read(timetableRepositoryProvider).save(bytes);
+    ref.invalidate(timetablePictureProvider);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text(S.pictureSaved)));
+  }
 
-  List<TodaySession> _sessionsFor(DateTime date, WidgetRef ref) {
-    final courses = ref.watch(coursesByIdProvider);
-    final slots = ref.watch(classSlotsProvider).value ?? const <ClassSlot>[];
-    final updates = ref.watch(campusUpdatesProvider).value ?? const [];
-    final records = ref.watch(attendanceRecordsProvider).value ?? const [];
-    final dateString = encodeLocalDate(date);
+  Future<void> _deletePicture(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: S.deletePictureTitle,
+      body: S.timetableHelp,
+      confirmLabel: S.delete,
+    );
+    if (!confirmed || !context.mounted) return;
 
-    final list = <TodaySession>[];
-    for (final slot in slots) {
-      if (slot.weekday != date.weekday) continue;
-      final course = courses[slot.courseId];
-      if (course == null) continue;
-
-      final matchingUpdates = updates
-          .where((u) => u.classSlotId == slot.id && u.date == dateString)
-          .toList();
-      final matchingRecords = records
-          .where((r) => r.classSlotId == slot.id && r.date == dateString)
-          .toList();
-
-      list.add(
-        TodaySession(
-          slot: slot,
-          course: course,
-          date: dateString,
-          update: matchingUpdates.isEmpty ? null : matchingUpdates.first,
-          record: matchingRecords.isEmpty ? null : matchingRecords.first,
-        ),
-      );
-    }
-    list.sort((a, b) => a.startMinutes.compareTo(b.startMinutes));
-    return list;
+    await ref.read(timetableRepositoryProvider).clear();
+    ref.invalidate(timetablePictureProvider);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text(S.pictureDeleted)));
   }
 
   @override
-  Widget build(BuildContext context) {
-    final courses = ref.watch(coursesProvider).value ?? const <Course>[];
-    final nowLocal = ref.watch(toLocalProvider)(ref.watch(clockProvider)());
-    final nowMinutes = nowLocal.hour * 60 + nowLocal.minute;
-    final isToday = localDateOf(_selected).difference(
-          localDateOf(nowLocal),
-        ).inDays ==
-        0;
-
-    // Monday of the week containing the selected date.
-    final weekStart = localDateOf(
-      _selected,
-    ).subtract(Duration(days: _selected.weekday - 1));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final picture = ref.watch(timetablePictureProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(S.timetableTitle),
         actions: [
-          IconButton(
-            onPressed: courses.isEmpty
-                ? null
-                : () async {
-                    final id = await showClassSlotDialog(context);
-                    if (id != null && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text(S.addClass)),
-                      );
-                    }
-                  },
-            icon: const Icon(Icons.add),
-            tooltip: S.addClass,
+          picture.when(
+            data: (bytes) => bytes == null
+                ? const SizedBox.shrink()
+                : IconButton(
+                    onPressed: () => _deletePicture(context, ref),
+                    icon: const Icon(Icons.delete_outline),
+                    tooltip: S.delete,
+                  ),
+            loading: () => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
         ],
       ),
-      floatingActionButton: courses.isEmpty
-          ? null
-          : FloatingActionButton(
-              onPressed: () => showClassSlotDialog(context),
-              tooltip: S.addClass,
-              child: const Icon(Icons.add),
-            ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text(S.day)),
-                ButtonSegment(value: true, label: Text(S.week)),
-              ],
-              selected: {_weekView},
-              onSelectionChanged: (value) =>
-                  setState(() => _weekView = value.first),
-            ),
-          ),
-          if (_weekView)
-            Expanded(child: _weekList(weekStart, nowMinutes, nowLocal))
-          else
-            Expanded(child: _dayList(nowMinutes, isToday)),
-        ],
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _pickPicture(context, ref),
+        icon: const Icon(Icons.image_outlined),
+        label: Text(
+          picture.value == null ? S.addPicture : S.replacePicture,
+        ),
       ),
-    );
-  }
-
-  Widget _dayList(int nowMinutes, bool isToday) {
-    final sessions = _sessionsFor(_selected, ref);
-    final next = isToday
-        ? sessions
-              .where((s) => !s.isCancelled && s.startMinutes >= nowMinutes)
-              .firstOrNull
-        : null;
-
-    return Column(
-      children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () => setState(
-                () => _selected = _selected.subtract(const Duration(days: 1)),
-              ),
-              icon: const Icon(Icons.chevron_left),
-            ),
-            Expanded(
-              child: Text(
-                Fmt.date(_selected),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            IconButton(
-              onPressed: () => setState(
-                () => _selected = _selected.add(const Duration(days: 1)),
-              ),
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
+      body: picture.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => ErrorState(
+          message: S.errorBody,
+          onRetry: () => ref.invalidate(timetablePictureProvider),
         ),
-        Expanded(
-          child: sessions.isEmpty
-              ? const EmptyState(
-                  message: S.noClassesForDay,
-                  icon: Icons.event_available_outlined,
-                )
-              : ListView(
-                  padding: const EdgeInsets.only(bottom: 96),
-                  children: [
-                    for (final session in sessions)
-                      _SessionCard(
-                        session: session,
-                        isNext: identical(session, next),
-                      ),
-                  ],
-                ),
-        ),
-      ],
-    );
-  }
-
-  Widget _weekList(DateTime weekStart, int nowMinutes, DateTime nowLocal) {
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 96),
-      children: [
-        for (var day = 0; day < 7; day++)
-          Builder(
-            builder: (context) {
-              final date = weekStart.add(Duration(days: day));
-              final sessions = _sessionsFor(date, ref);
-              if (sessions.isEmpty) return const SizedBox.shrink();
-              final isToday = localDateOf(date) == localDateOf(nowLocal);
-              final next = isToday
-                  ? sessions
-                        .where(
-                          (s) => !s.isCancelled && s.startMinutes >= nowMinutes,
-                        )
-                        .firstOrNull
-                  : null;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Text(
-                      Fmt.day(date),
-                      style: Theme.of(context).textTheme.titleSmall,
+        data: (bytes) {
+          if (bytes == null) {
+            return EmptyState(
+              message: S.noTimetableYet,
+              icon: Icons.image_outlined,
+              actionLabel: S.addPicture,
+              onAction: () => _pickPicture(context, ref),
+            );
+          }
+          return Column(
+            children: [
+              Expanded(
+                child: InteractiveViewer(
+                  minScale: 0.5,
+                  maxScale: 4,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Image.memory(
+                      bytes,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) =>
+                          const Icon(Icons.broken_image_outlined, size: 64),
                     ),
                   ),
-                  for (final session in sessions)
-                    _SessionCard(
-                      session: session,
-                      isNext: identical(session, next),
-                    ),
-                ],
-              );
-            },
-          ),
-      ],
-    );
-  }
-}
-
-class _SessionCard extends StatelessWidget {
-  const _SessionCard({required this.session, required this.isNext});
-
-  final TodaySession session;
-  final bool isNext;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      shape: isNext
-          ? RoundedRectangleBorder(
-              side: BorderSide(color: theme.colorScheme.primary, width: 2),
-              borderRadius: BorderRadius.circular(12),
-            )
-          : null,
-      child: ListTile(
-        onTap: () => showSessionActions(context, session),
-        title: Text('${session.course.code} · ${session.course.name}'),
-        subtitle: Text(
-          '${Fmt.minutes(session.startMinutes)}–'
-          '${Fmt.minutes(session.endMinutes)}'
-          '${session.displayRoom == null ? '' : ' · ${session.displayRoom}'}'
-          ' · ${Labels.classType(session.slot.type)}'
-          '${session.update == null ? '' : ' · ${Labels.campusUpdateKind(session.update!.kind)}'}',
-        ),
-        leading: isNext
-            ? Icon(Icons.play_circle_outline, color: theme.colorScheme.primary)
-            : const Icon(Icons.class_outlined),
-        trailing: isNext
-            ? Text(S.nextClass, style: theme.textTheme.labelSmall)
-            : session.record == null
-            ? null
-            : Text(
-                Labels.attendanceStatus(session.record!.status),
-                style: theme.textTheme.labelSmall,
-              ),
-      ),
-    );
-  }
-}
-
-Future<void> showSessionActions(
-  BuildContext context,
-  TodaySession session,
-) async {
-  await showModalBottomSheet<void>(
-    context: context,
-    useSafeArea: true,
-    builder: (context) => _SessionActionsSheet(session: session),
-  );
-}
-
-class _SessionActionsSheet extends ConsumerWidget {
-  const _SessionActionsSheet({required this.session});
-
-  final TodaySession session;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final record = session.record;
-
-    Future<void> mark(AttendanceStatus status) async {
-      await ref
-          .read(attendanceActionsProvider)
-          .mark(
-            courseId: session.course.id,
-            classSlotId: session.slot.id,
-            date: session.date,
-            status: status,
-          );
-      if (context.mounted) Navigator.of(context).pop();
-    }
-
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${session.course.code} · ${session.course.name}',
-            style: theme.textTheme.titleLarge,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${Fmt.minutes(session.startMinutes)}–'
-            '${Fmt.minutes(session.endMinutes)} · ${session.date}',
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final status in [
-                AttendanceStatus.attended,
-                AttendanceStatus.absent,
-                AttendanceStatus.cancelled,
-                AttendanceStatus.excused,
-              ])
-                FilledButton.tonal(
-                  onPressed: () => mark(status),
-                  style: record?.status == status
-                      ? FilledButton.styleFrom()
-                      : null,
-                  child: Text(Labels.attendanceStatus(status)),
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 96),
+                child: Text(
+                  S.timetableHelp,
+                  style: Theme.of(context).textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ],
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: () async {
-              Navigator.of(context).pop();
-              await showCampusUpdateSheet(context, session);
-            },
-            icon: const Icon(Icons.campaign_outlined),
-            label: const Text(S.campusUpdate),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

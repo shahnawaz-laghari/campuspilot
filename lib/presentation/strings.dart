@@ -231,6 +231,15 @@ abstract final class S {
 
   // Timetable
   static const timetableTitle = 'Timetable';
+  static const timetablePicture = 'My timetable';
+  static const timetableHelp =
+      'Add a photo or screenshot of your timetable to see it here.';
+  static const addPicture = 'Add picture';
+  static const replacePicture = 'Replace picture';
+  static const noTimetableYet = 'No timetable picture yet.';
+  static const pictureSaved = 'Timetable saved.';
+  static const pictureDeleted = 'Timetable removed.';
+  static const deletePictureTitle = 'Remove this picture?';
   static const day = 'Day';
   static const week = 'Week';
   static const addClass = 'Add class';
