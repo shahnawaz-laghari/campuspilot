@@ -119,12 +119,17 @@ class _ExamFormScreenState extends ConsumerState<ExamFormScreen> {
         children: [
           DropdownButtonFormField<int>(
             initialValue: _courseId,
+            isExpanded: true,
             decoration: const InputDecoration(labelText: S.taskCourse),
             items: [
               for (final course in courses)
                 DropdownMenuItem(
                   value: course.id,
-                  child: Text('${course.code} · ${course.name}'),
+                  child: Text(
+                    '${course.code} · ${course.name}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
             ],
             onChanged: (value) => setState(() => _courseId = value),

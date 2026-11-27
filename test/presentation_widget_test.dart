@@ -373,6 +373,39 @@ void main() {
     expect(find.text(S.noTimetableYet), findsNothing);
   });
 
+  testWidgets('long course names do not overflow quick-add fields', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+          clockProvider.overrideWithValue(() => testNow),
+          coursesProvider.overrideWith(
+            (ref) => Stream.value([
+              buildCourse(
+                name: 'Software Construction and Advanced Development '
+                    'with a Very Long Course Title That Must Not Overflow',
+                code: 'SE24-516',
+              ),
+            ]),
+          ),
+          tasksProvider.overrideWith((ref) => Stream.value(const [])),
+          taskRepositoryProvider.overrideWithValue(_FakeTaskRepository()),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const Scaffold(body: QuickAddSheet()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('courses search filters by code and name', (tester) async {
     await tester.pumpWidget(
       ProviderScope(

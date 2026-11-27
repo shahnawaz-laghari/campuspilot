@@ -171,6 +171,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
               const SizedBox(height: 12),
               DropdownButtonFormField<int>(
                 initialValue: _courseId,
+                isExpanded: true,
                 decoration: InputDecoration(
                   labelText: S.taskCourse,
                   errorText: _validation.messageFor(TaskFields.course),
@@ -179,7 +180,11 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                   for (final course in courses)
                     DropdownMenuItem(
                       value: course.id,
-                      child: Text('${course.code} · ${course.name}'),
+                      child: Text(
+                        '${course.code} · ${course.name}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
                 onChanged: (value) => setState(() => _courseId = value),
@@ -212,6 +217,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
               if (_showMore) ...[
                 DropdownButtonFormField<TaskType>(
                   initialValue: _type,
+                  isExpanded: true,
                   decoration: const InputDecoration(labelText: S.taskType),
                   items: [
                     for (final type in TaskType.values)
@@ -226,6 +232,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<Priority>(
                   initialValue: _priority,
+                  isExpanded: true,
                   decoration: const InputDecoration(labelText: S.taskPriority),
                   items: [
                     for (final priority in Priority.values)

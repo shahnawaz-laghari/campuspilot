@@ -196,18 +196,37 @@ class _Dropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButton<T?>(
-      value: value,
-      hint: Text(label),
-      items: [
-        DropdownMenuItem<T?>(value: null, child: Text(label)),
-        for (final entry in items.entries)
+    return SizedBox(
+      width: 150,
+      child: DropdownButton<T?>(
+        value: value,
+        isExpanded: true,
+        hint: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        items: [
           DropdownMenuItem<T?>(
-            value: entry.key,
-            child: Text(entry.value),
+            value: null,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-      ],
-      onChanged: onChanged,
+          for (final entry in items.entries)
+            DropdownMenuItem<T?>(
+              value: entry.key,
+              child: Text(
+                entry.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+        ],
+        onChanged: onChanged,
+      ),
     );
   }
 }
