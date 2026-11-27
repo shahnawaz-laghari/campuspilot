@@ -1,15 +1,10 @@
 import 'dart:convert';
 
 import '../models/app_settings.dart';
-import '../models/attendance_record.dart';
-import '../models/campus_update.dart';
-import '../models/class_slot.dart';
 import '../models/course.dart';
 import '../models/enums.dart';
 import '../models/exam.dart';
 import '../models/exam_topic.dart';
-import '../models/grading_category.dart';
-import '../models/grading_scale.dart';
 import '../models/semester.dart';
 import '../models/task.dart';
 
@@ -28,11 +23,7 @@ class BackupData {
   const BackupData({
     required this.semesters,
     required this.courses,
-    required this.categories,
     required this.tasks,
-    required this.classSlots,
-    required this.attendance,
-    required this.campusUpdates,
     required this.exams,
     required this.examTopics,
     required this.settings,
@@ -41,11 +32,7 @@ class BackupData {
 
   final List<Semester> semesters;
   final List<Course> courses;
-  final List<GradingCategory> categories;
   final List<Task> tasks;
-  final List<ClassSlot> classSlots;
-  final List<AttendanceRecord> attendance;
-  final List<CampusUpdate> campusUpdates;
   final List<Exam> exams;
   final List<ExamTopic> examTopics;
   final AppSettings settings;
@@ -54,41 +41,26 @@ class BackupData {
   int get totalRecords =>
       semesters.length +
       courses.length +
-      categories.length +
       tasks.length +
-      classSlots.length +
-      attendance.length +
-      campusUpdates.length +
       exams.length +
       examTopics.length;
 }
 
 /// Current backup schema version.
-const int backupVersion = 1;
+const int backupVersion = 2;
 
-/// Encodes [data] as a versioned JSON document.
-String encodeBackup(BackupData data) {
-  return jsonEncode({
-    'version': backupVersion,
-    if (data.exportedAt != null)
-      'exportedAt': data.exportedAt!.toUtc().toIso8601String(),
-    'semesters': [for (final e in data.semesters) _semesterToJson(e)],
-    'courses': [for (final e in data.courses) _courseToJson(e)],
-    'categories': [for (final e in data.categories) _categoryToJson(e)],
-    'tasks': [for (final e in data.tasks) _taskToJson(e)],
-    'classSlots': [for (final e in data.classSlots) _slotToJson(e)],
-    'attendance': [for (final e in data.attendance) _attendanceToJson(e)],
-    'campusUpdates': [
-      for (final e in data.campusUpdates) _campusUpdateToJson(e),
-    ],
-    'exams': [for (final e in data.exams) _examToJson(e)],
-    'examTopics': [for (final e in data.examTopics) _examTopicToJson(e)],
-    'settings': _settingsToJson(data.settings),
-  });
-}
+String encodeBackup(BackupData data) => jsonEncode({
+  'version': backupVersion,
+  if (data.exportedAt != null)
+    'exportedAt': data.exportedAt!.toUtc().toIso8601String(),
+  'semesters': [for (final e in data.semesters) _semesterToJson(e)],
+  'courses': [for (final e in data.courses) _courseToJson(e)],
+  'tasks': [for (final e in data.tasks) _taskToJson(e)],
+  'exams': [for (final e in data.exams) _examToJson(e)],
+  'examTopics': [for (final e in data.examTopics) _examTopicToJson(e)],
+  'settings': _settingsToJson(data.settings),
+});
 
-/// Decodes a backup produced by [encodeBackup]. Throws
-/// [BackupFormatException] on wrong versions or malformed content.
 BackupData decodeBackup(String source) {
   final Object? decoded;
   try {
@@ -117,14 +89,7 @@ BackupData decodeBackup(String source) {
           : null,
       semesters: _list(decoded, 'semesters').map(_semesterFromJson).toList(),
       courses: _list(decoded, 'courses').map(_courseFromJson).toList(),
-      categories: _list(decoded, 'categories').map(_categoryFromJson).toList(),
       tasks: _list(decoded, 'tasks').map(_taskFromJson).toList(),
-      classSlots: _list(decoded, 'classSlots').map(_slotFromJson).toList(),
-      attendance: _list(decoded, 'attendance').map(_attendanceFromJson).toList(),
-      campusUpdates: _list(
-        decoded,
-        'campusUpdates',
-      ).map(_campusUpdateFromJson).toList(),
       exams: _list(decoded, 'exams').map(_examFromJson).toList(),
       examTopics: _list(decoded, 'examTopics').map(_examTopicFromJson).toList(),
       settings: decoded['settings'] is Map<String, Object?>
@@ -150,8 +115,6 @@ List<Map<String, Object?>> _list(Map<String, Object?> json, String key) {
 String _str(Object? v) => v as String;
 String? _strOrNull(Object? v) => v as String?;
 int _int(Object? v) => (v as num).toInt();
-int? _intOrNull(Object? v) => (v as num?)?.toInt();
-double _dbl(Object? v) => (v as num).toDouble();
 double? _dblOrNull(Object? v) => (v as num?)?.toDouble();
 bool _bool(Object? v) => v as bool;
 DateTime _date(Object? v) => DateTime.parse(_str(v)).toUtc();
@@ -184,8 +147,6 @@ Map<String, Object?> _courseToJson(Course e) => {
   'name': e.name,
   'code': e.code,
   'creditHours': e.creditHours,
-  'attendanceThreshold': e.attendanceThreshold,
-  'targetGrade': e.targetGrade,
   'archived': e.archived,
 };
 
@@ -194,24 +155,8 @@ Course _courseFromJson(Map<String, Object?> j) => Course(
   semesterId: _int(j['semesterId']),
   name: _str(j['name']),
   code: _str(j['code']),
-  creditHours: _dbl(j['creditHours']),
-  attendanceThreshold: _dbl(j['attendanceThreshold']),
-  targetGrade: _dblOrNull(j['targetGrade']),
+  creditHours: (j['creditHours'] as num).toDouble(),
   archived: _bool(j['archived']),
-);
-
-Map<String, Object?> _categoryToJson(GradingCategory e) => {
-  'id': e.id,
-  'courseId': e.courseId,
-  'name': e.name,
-  'weight': e.weight,
-};
-
-GradingCategory _categoryFromJson(Map<String, Object?> j) => GradingCategory(
-  id: _int(j['id']),
-  courseId: _int(j['courseId']),
-  name: _str(j['name']),
-  weight: _dbl(j['weight']),
 );
 
 Map<String, Object?> _taskToJson(Task e) => {
@@ -224,9 +169,6 @@ Map<String, Object?> _taskToJson(Task e) => {
   'status': e.status.name,
   'notes': e.notes,
   'effortHours': e.effortHours,
-  'categoryId': e.categoryId,
-  'score': e.score,
-  'maxScore': e.maxScore,
   'reminderEnabled': e.reminderEnabled,
   'createdAt': _dateStr(e.createdAt),
   'updatedAt': _dateStr(e.updatedAt),
@@ -243,70 +185,10 @@ Task _taskFromJson(Map<String, Object?> j) => Task(
   status: TaskStatus.fromName(_str(j['status'])),
   notes: _strOrNull(j['notes']),
   effortHours: _dblOrNull(j['effortHours']),
-  categoryId: _intOrNull(j['categoryId']),
-  score: _dblOrNull(j['score']),
-  maxScore: _dblOrNull(j['maxScore']),
   reminderEnabled: _bool(j['reminderEnabled']),
   createdAt: _date(j['createdAt']),
   updatedAt: _date(j['updatedAt']),
   completedAt: _dateOrNull(j['completedAt']),
-);
-
-Map<String, Object?> _slotToJson(ClassSlot e) => {
-  'id': e.id,
-  'courseId': e.courseId,
-  'weekday': e.weekday,
-  'startMinutes': e.startMinutes,
-  'endMinutes': e.endMinutes,
-  'room': e.room,
-  'type': e.type.name,
-};
-
-ClassSlot _slotFromJson(Map<String, Object?> j) => ClassSlot(
-  id: _int(j['id']),
-  courseId: _int(j['courseId']),
-  weekday: _int(j['weekday']),
-  startMinutes: _int(j['startMinutes']),
-  endMinutes: _int(j['endMinutes']),
-  room: _strOrNull(j['room']),
-  type: ClassType.fromName(_str(j['type'])),
-);
-
-Map<String, Object?> _attendanceToJson(AttendanceRecord e) => {
-  'id': e.id,
-  'classSlotId': e.classSlotId,
-  'date': e.date,
-  'status': e.status.name,
-};
-
-AttendanceRecord _attendanceFromJson(Map<String, Object?> j) =>
-    AttendanceRecord(
-      id: _int(j['id']),
-      classSlotId: _int(j['classSlotId']),
-      date: _str(j['date']),
-      status: AttendanceStatus.fromName(_str(j['status'])),
-    );
-
-Map<String, Object?> _campusUpdateToJson(CampusUpdate e) => {
-  'id': e.id,
-  'classSlotId': e.classSlotId,
-  'taskId': e.taskId,
-  'date': e.date,
-  'kind': e.kind.name,
-  'note': e.note,
-  'newStartMinutes': e.newStartMinutes,
-  'newEndMinutes': e.newEndMinutes,
-};
-
-CampusUpdate _campusUpdateFromJson(Map<String, Object?> j) => CampusUpdate(
-  id: _int(j['id']),
-  classSlotId: _intOrNull(j['classSlotId']),
-  taskId: _intOrNull(j['taskId']),
-  date: _str(j['date']),
-  kind: CampusUpdateKind.fromName(_str(j['kind'])),
-  note: _strOrNull(j['note']),
-  newStartMinutes: _intOrNull(j['newStartMinutes']),
-  newEndMinutes: _intOrNull(j['newEndMinutes']),
 );
 
 Map<String, Object?> _examToJson(Exam e) => {
@@ -345,33 +227,22 @@ Map<String, Object?> _settingsToJson(AppSettings s) => {
   'dailySummaryMinutes': s.dailySummaryMinutes,
   'workloadCount': s.workloadCount,
   'workloadWindowDays': s.workloadWindowDays,
-  'excusedCountsAsHeld': s.excusedCountsAsHeld,
   'onboardingDone': s.onboardingDone,
-  'gradingScale': s.gradingScale?.toJson(),
 };
 
-AppSettings _settingsFromJson(Map<String, Object?> j) {
-  final scale = j['gradingScale'];
-  return AppSettings(
-    reminderTime: j['reminderTime'] == null ? 18 * 60 : _int(j['reminderTime']),
-    dailySummaryEnabled: j['dailySummaryEnabled'] == null
-        ? false
-        : _bool(j['dailySummaryEnabled']),
-    dailySummaryMinutes: j['dailySummaryMinutes'] == null
-        ? 8 * 60
-        : _int(j['dailySummaryMinutes']),
-    workloadCount: j['workloadCount'] == null ? 3 : _int(j['workloadCount']),
-    workloadWindowDays: j['workloadWindowDays'] == null
-        ? 3
-        : _int(j['workloadWindowDays']),
-    excusedCountsAsHeld: j['excusedCountsAsHeld'] == null
-        ? false
-        : _bool(j['excusedCountsAsHeld']),
-    onboardingDone: j['onboardingDone'] == null
-        ? false
-        : _bool(j['onboardingDone']),
-    gradingScale: scale is Map<String, Object?>
-        ? GradingScale.fromJson(scale)
-        : null,
-  );
-}
+AppSettings _settingsFromJson(Map<String, Object?> j) => AppSettings(
+  reminderTime: j['reminderTime'] == null ? 18 * 60 : _int(j['reminderTime']),
+  dailySummaryEnabled: j['dailySummaryEnabled'] == null
+      ? false
+      : _bool(j['dailySummaryEnabled']),
+  dailySummaryMinutes: j['dailySummaryMinutes'] == null
+      ? 8 * 60
+      : _int(j['dailySummaryMinutes']),
+  workloadCount: j['workloadCount'] == null ? 3 : _int(j['workloadCount']),
+  workloadWindowDays: j['workloadWindowDays'] == null
+      ? 3
+      : _int(j['workloadWindowDays']),
+  onboardingDone: j['onboardingDone'] == null
+      ? false
+      : _bool(j['onboardingDone']),
+);

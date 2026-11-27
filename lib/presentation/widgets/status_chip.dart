@@ -3,24 +3,14 @@ import 'package:flutter/material.dart';
 import '../../domain/models/enums.dart';
 import '../labels.dart';
 import '../strings.dart';
-import '../theme.dart';
 
 /// A status badge that always combines text, icon and colour.
 class StatusChip extends StatelessWidget {
-  const StatusChip.attendance({
-    super.key,
-    required this.label,
-    this.dense = false,
-  }) : _kind = _ChipKind.attendance,
-       taskStatus = null,
-       priority = null;
-
   const StatusChip.taskStatus({
     super.key,
     required this.taskStatus,
     this.dense = false,
   }) : _kind = _ChipKind.taskStatus,
-       label = null,
        priority = null;
 
   const StatusChip.priority({
@@ -28,17 +18,14 @@ class StatusChip extends StatelessWidget {
     required this.priority,
     this.dense = false,
   }) : _kind = _ChipKind.priority,
-       label = null,
        taskStatus = null;
 
   const StatusChip.overdue({super.key, this.dense = false})
     : _kind = _ChipKind.overdue,
-      label = null,
-      taskStatus = null,
-      priority = null;
+      priority = null,
+      taskStatus = null;
 
   final _ChipKind _kind;
-  final AttendanceLabel? label;
   final TaskStatus? taskStatus;
   final Priority? priority;
   final bool dense;
@@ -48,12 +35,6 @@ class StatusChip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     final (String text, IconData icon, Color bg, Color fg) = switch (_kind) {
-      _ChipKind.attendance => (
-        Labels.attendanceLabel(label!),
-        StatusColors.icon(label!),
-        StatusColors.background(context, label!),
-        StatusColors.foreground(context, label!),
-      ),
       _ChipKind.taskStatus => (
         Labels.taskStatus(taskStatus!),
         taskStatus == TaskStatus.completed
@@ -120,4 +101,4 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-enum _ChipKind { attendance, taskStatus, priority, overdue }
+enum _ChipKind { taskStatus, priority, overdue }

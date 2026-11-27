@@ -104,7 +104,6 @@ void main() {
           clockProvider.overrideWithValue(() => testNow),
           coursesProvider.overrideWith((ref) => Stream.value(courses)),
           tasksProvider.overrideWith((ref) => Stream.value(<Task>[])),
-          categoriesProvider(1).overrideWith((ref) => Stream.value(const [])),
           taskRepositoryProvider.overrideWithValue(tasks),
         ],
         child: MaterialApp(
@@ -175,14 +174,6 @@ void main() {
           toUtcProvider.overrideWithValue((wall) => wall.toUtc()),
           coursesProvider.overrideWith((ref) => Stream.value([buildCourse()])),
           tasksProvider.overrideWith((ref) => Stream.value(tasks)),
-          classSlotsProvider.overrideWith((ref) => Stream.value(const [])),
-          attendanceRecordsProvider.overrideWith(
-            (ref) => Stream.value(const []),
-          ),
-          campusUpdatesProvider.overrideWith(
-            (ref) => Stream.value(const []),
-          ),
-          todaySessionsProvider.overrideWith((ref) => const <TodaySession>[]),
           workloadWarningProvider.overrideWith((ref) => null),
           notificationPermissionProvider.overrideWith(
             (ref) => Future.value(false),
@@ -238,7 +229,6 @@ void main() {
             (ref) => Stream.value([buildCourse()]),
           ),
           tasksProvider.overrideWith((ref) => Stream.value([task])),
-          categoriesProvider(1).overrideWith((ref) => Stream.value(const [])),
           taskRepositoryProvider.overrideWithValue(tasks),
         ],
         child: MaterialApp.router(
@@ -293,16 +283,7 @@ void main() {
           clockProvider.overrideWithValue(() => testNow),
           coursesProvider.overrideWith((ref) => Stream.value([course])),
           tasksProvider.overrideWith((ref) => Stream.value([task])),
-          classSlotsProvider.overrideWith((ref) => Stream.value(const [])),
-          attendanceRecordsProvider.overrideWith(
-            (ref) => Stream.value(const []),
-          ),
-          campusUpdatesProvider.overrideWith(
-            (ref) => Stream.value(const []),
-          ),
-          categoriesProvider(1).overrideWith((ref) => Stream.value(const [])),
           activeSemesterProvider.overrideWith((ref) => Stream.value(null)),
-          todaySessionsProvider.overrideWith((ref) => const <TodaySession>[]),
           workloadWarningProvider.overrideWith((ref) => null),
         ],
         child: MaterialApp.router(

@@ -11,11 +11,7 @@ part 'database.g.dart';
   tables: [
     SemesterRows,
     CourseRows,
-    GradingCategoryRows,
     TaskRows,
-    ClassSlotRows,
-    AttendanceRecordRows,
-    CampusUpdateRows,
     ExamRows,
     ExamTopicRows,
     CourseFolderRows,
@@ -32,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(createMemoryExecutor());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,6 +39,22 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         await m.createTable(courseFolderRows);
         await m.createTable(courseFileRows);
+      }
+      if (from < 3) {
+        // Legacy tables are no longer used. Dropping them is best-effort so an
+        // unusual schema cannot block opening the database.
+        for (final table in const [
+          'campus_update_rows',
+          'attendance_record_rows',
+          'class_slot_rows',
+          'grading_category_rows',
+        ]) {
+          try {
+            await customStatement('DROP TABLE IF EXISTS $table');
+          } on Object {
+            // Ignore.
+          }
+        }
       }
     },
     beforeOpen: (details) async {

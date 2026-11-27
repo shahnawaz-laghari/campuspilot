@@ -14,9 +14,6 @@ class Task extends Equatable {
     this.status = TaskStatus.notStarted,
     this.notes,
     this.effortHours,
-    this.categoryId,
-    this.score,
-    this.maxScore,
     this.reminderEnabled = true,
     required this.createdAt,
     required this.updatedAt,
@@ -34,11 +31,6 @@ class Task extends Equatable {
   final TaskStatus status;
   final String? notes;
   final double? effortHours;
-
-  /// Links the task to a grading category, making it a graded item.
-  final int? categoryId;
-  final double? score;
-  final double? maxScore;
   final bool reminderEnabled;
 
   /// UTC instants.
@@ -47,13 +39,6 @@ class Task extends Equatable {
   final DateTime? completedAt;
 
   bool get isCompleted => status == TaskStatus.completed;
-
-  double? get percentage {
-    final max = maxScore;
-    final value = score;
-    if (max == null || value == null || max <= 0) return null;
-    return value / max;
-  }
 
   Task copyWith({
     int? id,
@@ -65,17 +50,12 @@ class Task extends Equatable {
     TaskStatus? status,
     String? notes,
     double? effortHours,
-    int? categoryId,
-    double? score,
-    double? maxScore,
     bool? reminderEnabled,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? completedAt,
     bool clearNotes = false,
     bool clearEffort = false,
-    bool clearCategory = false,
-    bool clearScore = false,
     bool clearCompletedAt = false,
   }) {
     return Task(
@@ -88,9 +68,6 @@ class Task extends Equatable {
       status: status ?? this.status,
       notes: clearNotes ? null : (notes ?? this.notes),
       effortHours: clearEffort ? null : (effortHours ?? this.effortHours),
-      categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
-      score: clearScore ? null : (score ?? this.score),
-      maxScore: clearScore ? null : (maxScore ?? this.maxScore),
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -109,9 +86,6 @@ class Task extends Equatable {
     status,
     notes,
     effortHours,
-    categoryId,
-    score,
-    maxScore,
     reminderEnabled,
     createdAt,
     updatedAt,

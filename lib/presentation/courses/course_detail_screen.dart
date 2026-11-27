@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../domain/models/course.dart';
 import '../providers.dart';
 import '../strings.dart';
 import '../widgets/empty_state.dart';
@@ -53,31 +52,6 @@ class CourseDetailScreen extends ConsumerWidget {
             CourseFilesTab(course: course),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Shared header used by the course tabs.
-class CourseHeader extends StatelessWidget {
-  const CourseHeader({super.key, required this.course});
-
-  final Course course;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(course.name, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 2),
-          Text(
-            '${course.code} · ${course.creditHours.toStringAsFixed(1)} credits'
-            '${course.archived ? ' · ${S.archivedCourses}' : ''}',
-          ),
-        ],
       ),
     );
   }

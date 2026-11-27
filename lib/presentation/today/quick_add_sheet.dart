@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/course.dart';
 import '../../domain/models/enums.dart';
-import '../../domain/models/grading_category.dart';
 import '../../domain/models/task.dart';
 import '../../domain/services/task_validator.dart';
 import '../labels.dart';
@@ -42,7 +41,6 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   int? _courseId;
   TaskType _type = TaskType.assignment;
   Priority _priority = Priority.medium;
-  int? _categoryId;
   ValidationResult _validation = const ValidationResult.valid();
 
   @override
@@ -97,7 +95,6 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             ? null
             : _notesController.text.trim(),
         effortHours: effort,
-        categoryId: _categoryId,
         reminderEnabled: _reminderEnabled,
         createdAt: now,
         updatedAt: now,
@@ -123,10 +120,6 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         if (mounted) setState(() => _courseId = courses.first.id);
       });
     }
-    final List<GradingCategory> categories = _courseId == null
-        ? const []
-        : ref.watch(categoriesProvider(_courseId!)).value ??
-              const <GradingCategory>[];
     final theme = Theme.of(context);
     final canSave =
         _titleController.text.trim().isNotEmpty &&
@@ -189,10 +182,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                       child: Text('${course.code} · ${course.name}'),
                     ),
                 ],
-                onChanged: (value) => setState(() {
-                  _courseId = value;
-                  _categoryId = null;
-                }),
+                onChanged: (value) => setState(() => _courseId = value),
               ),
               const SizedBox(height: 12),
               DateTimeField(
@@ -247,29 +237,6 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                   onChanged: (value) =>
                       setState(() => _priority = value ?? Priority.medium),
                 ),
-                if (_type.isGraded && categories.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<int?>(
-                    initialValue: _categoryId,
-                    decoration: const InputDecoration(
-                      labelText: S.taskCategory,
-                    ),
-                    items: [
-                      const DropdownMenuItem<int?>(
-                        value: null,
-                        child: Text('—'),
-                      ),
-                      for (final category in categories)
-                        DropdownMenuItem<int?>(
-                          value: category.id,
-                          child: Text(
-                            '${category.name} (${category.weight.toStringAsFixed(0)}%)',
-                          ),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => _categoryId = value),
-                  ),
-                ],
                 const SizedBox(height: 12),
                 TextField(
                   controller: _notesController,

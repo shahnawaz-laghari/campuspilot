@@ -17,23 +17,3 @@ String encodeLocalDate(DateTime localDate) {
   final d = localDate.day.toString().padLeft(2, '0');
   return '$y-$m-$d';
 }
-
-/// Parses `YYYY-MM-DD` into a UTC-midnight calendar date. Throws
-/// [FormatException] on malformed input.
-DateTime decodeLocalDate(String value) {
-  final parts = value.split('-');
-  if (parts.length != 3) {
-    throw FormatException('Invalid date: $value');
-  }
-  final y = int.tryParse(parts[0]);
-  final m = int.tryParse(parts[1]);
-  final d = int.tryParse(parts[2]);
-  if (y == null || m == null || d == null) {
-    throw FormatException('Invalid date: $value');
-  }
-  final parsed = DateTime.utc(y, m, d);
-  if (parsed.year != y || parsed.month != m || parsed.day != d) {
-    throw FormatException('Invalid date: $value');
-  }
-  return parsed;
-}

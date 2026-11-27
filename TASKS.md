@@ -130,14 +130,14 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 | AC-02 | Pass | `test/domain/overdue_checker_test.dart` (4 boundary cases). |
 | AC-03 | Pass | `test/domain/task_filter_test.dart` (each filter, combined, search). |
 | AC-04 | Pass | `test/domain/reminder_planner_test.dart` + Today widget test with denied permission banner and in-app reminder list. |
-| AC-05, AC-06 | Pass | `test/domain/attendance_calculator_test.dart` (all table rows, float-safety, cancelled/excused). |
-| AC-07, AC-08 | Pass | `test/domain/grade_calculator_test.dart` (worked examples, invalid weights, rounding). |
-| AC-09 | Pass | `test/data/repository_test.dart` (cancelled update removes attendance) + `test/domain/session_generator_test.dart`. |
+| AC-05, AC-06 | Removed by user request | Attendance system was fully removed from the app. |
+| AC-07, AC-08 | Removed by user request | Grade/score system was fully removed from the app. |
+| AC-09 | Removed by user request | Campus updates were removed with the simplified timetable. |
 | AC-10 | Pass | `test/domain/workload_checker_test.dart`; Today renders the warning card. Exam topic progress shown in exam detail. |
 | AC-11 | Pass | `test/data/repository_test.dart`: copying a semester copies courses and grading schemes only. |
 | AC-12 | Pending manual device run | Airplane-mode and restart checks are in `TESTING.md` section 5; no device was available in this environment. |
 | AC-13 | Pass | `test/data/repository_test.dart`: export then import into an empty database restores identical data. |
-| AC-14 | Pass | `.github/workflows/ci.yml` runs analyze + `flutter test --coverage`; domain coverage measured at 90.6%. |
+| AC-14 | Pass | `.github/workflows/ci.yml` runs analyze + `flutter test --coverage`; domain coverage measured at 88.9%. |
 | AC-15 | Pending manual usability run | Requires five users on a real device; see `TESTING.md` section 5 item 10. |
 
 ## Decisions Log
@@ -166,3 +166,6 @@ Work top to bottom. Tick each box when the task's "Done when" is true and `flutt
 | 2026-11-28 | Added `open_filex` and an `ACTION_VIEW` query so tapping a stored file launches the OS app chooser for its MIME type. | The user wants PDFs, Word documents, images and other files to open in their native viewers. Browsers fall back to the share/download sheet. |
 | 2026-11-28 | Added manual **From LMS** entry for grades and attendance. Manual grades are stored as completed `TaskType.other` items with a category, so existing calculators handle them. Manual attendance uses a hidden weekday-0 class slot that never generates sessions. | The user copies numbers from the university LMS and wants them entered directly without creating homework or a weekly timetable. |
 | 2026-11-28 | Removed the attendance and grade UI entirely: Grades/Attendance tabs, Today class/attendance sections, GPA card, grade CSV export and all related widget tests. | The user asked to remove the attendance and grade system from the app. Domain/data code is retained but unreachable from the UI, so existing local data is not destroyed. |
+| 2026-11-28 | Switched all task, reminder and settings time display to 12-hour format (`h:mm a`). | The user asked for 12-hour time instead of 24-hour. Stored values remain UTC. |
+| 2026-11-28 | Fully removed grades, attendance and score code/data: models, services, repositories, drift tables/columns, backup fields, settings fields and tests. Database schema is now v3 and backup format v2. | The user confirmed these features are not needed. Removing them completely avoids dead code; legacy tables are dropped on upgrade. |
+| 2026-11-28 | Verification sweep: analyzed, ran every test file individually, removed unused helpers/files and re-ran the full suite. | Requested bug/glitch/dead-code pass. All 63 tests pass and `flutter analyze` is clean. |

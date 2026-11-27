@@ -21,8 +21,6 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
   final _name = TextEditingController();
   final _code = TextEditingController();
   final _credits = TextEditingController(text: '3');
-  final _threshold = TextEditingController(text: '75');
-  final _target = TextEditingController();
 
   Course? _existing;
   ValidationResult _validation = const ValidationResult.valid();
@@ -43,10 +41,6 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
       _name.text = existing.name;
       _code.text = existing.code;
       _credits.text = existing.creditHours.toString();
-      _threshold.text = (existing.attendanceThreshold * 100).toStringAsFixed(0);
-      _target.text = existing.targetGrade == null
-          ? ''
-          : (existing.targetGrade! * 100).toStringAsFixed(0);
     }
   }
 
@@ -55,28 +49,13 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
     _name.dispose();
     _code.dispose();
     _credits.dispose();
-    _threshold.dispose();
-    _target.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final credits = double.tryParse(_credits.text.trim());
-    final thresholdPercent = double.tryParse(_threshold.text.trim());
-    final targetPercent = _target.text.trim().isEmpty
-        ? null
-        : double.tryParse(_target.text.trim());
-
     final result = validateCourse(
-      CourseDraft(
-        name: _name.text,
-        code: _code.text,
-        creditHours: credits,
-        attendanceThreshold: thresholdPercent == null
-            ? null
-            : thresholdPercent / 100,
-        targetGrade: targetPercent == null ? null : targetPercent / 100,
-      ),
+      CourseDraft(name: _name.text, code: _code.text, creditHours: credits),
     );
     setState(() => _validation = result);
     if (!result.isValid || _saving) return;
@@ -93,8 +72,6 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
         name: _name.text.trim(),
         code: _code.text.trim(),
         creditHours: credits!,
-        attendanceThreshold: thresholdPercent! / 100,
-        targetGrade: targetPercent == null ? null : targetPercent / 100,
         archived: _existing?.archived ?? false,
       );
 
@@ -152,25 +129,6 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
             decoration: InputDecoration(
               labelText: S.creditHours,
               errorText: _validation.messageFor(CourseFields.credits),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _threshold,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: S.attendanceThreshold,
-              errorText: _validation.messageFor(CourseFields.threshold),
-              helperText: '75',
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _target,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: S.targetGrade,
-              errorText: _validation.messageFor(CourseFields.targetGrade),
             ),
           ),
           const SizedBox(height: 24),

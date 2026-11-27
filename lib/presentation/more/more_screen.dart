@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/models/app_settings.dart';
+import '../format.dart';
 import '../providers.dart';
 import '../strings.dart';
 
@@ -57,7 +58,8 @@ class MoreScreen extends ConsumerWidget {
                 _Row(
                   icon: Icons.settings_outlined,
                   title: S.settingsTitle,
-                  subtitle: '${S.reminderTime}: ${_minutes(settings.reminderTime)}',
+                  subtitle:
+                      '${S.reminderTime}: ${Fmt.minutes(settings.reminderTime)}',
                   onTap: () => context.push('/settings'),
                 ),
                 _Divider(),
@@ -110,12 +112,6 @@ class MoreScreen extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  static String _minutes(int minutes) {
-    final h = (minutes ~/ 60) % 24;
-    final m = minutes % 60;
-    return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
   }
 }
 

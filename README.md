@@ -13,7 +13,8 @@ of this simplified release.
 - **Courses** — name, code, credit hours and semester; archive, delete and
   copy courses into a new semester. Each course has a Files tab.
 - **Tasks** — quick add with only three required fields, full editor, filters
-  and search, completed view with restore, delete with 10-second undo.
+  and search, completed view with restore, delete with 10-second undo. Due
+  times are shown in 12-hour format (for example `6:30 PM`).
 - **Reminders** — day-before reminder at a configurable time, an extra
   two-days-before reminder for quizzes and exams, an in-app reminder list and
   a banner when notification permission is denied.
@@ -88,6 +89,9 @@ flutter build apk --release
 
 The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
 The release manifest declares no `INTERNET` permission.
+
+Backups use schema version 2; older backups from builds that contained grades
+or attendance cannot be imported.
 
 ### Timetable
 

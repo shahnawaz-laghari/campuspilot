@@ -100,13 +100,6 @@ class TaskTile extends StatelessWidget {
                   )
                 else
                   const SizedBox.shrink(),
-                if (task.score != null && task.maxScore != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    '${task.score!.toStringAsFixed(0)}/${task.maxScore!.toStringAsFixed(0)}',
-                    style: theme.textTheme.labelSmall,
-                  ),
-                ],
               ],
             ),
           ),
