@@ -338,6 +338,40 @@ void main() {
     expect(find.text(S.noFilesHere), findsOneWidget);
   });
 
+  testWidgets('add file offers picture and document choices with picker help', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+          clockProvider.overrideWithValue(() => testNow),
+          courseFileRepositoryProvider.overrideWithValue(
+            FakeCourseFileRepository(),
+          ),
+          courseFoldersProvider(1).overrideWith((ref) => Stream.value(const [])),
+          courseFilesProvider(1).overrideWith((ref) => Stream.value(const [])),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(body: CourseFilesTab(course: buildCourse())),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.addFile));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.chooseFileType), findsOneWidget);
+    expect(find.text(S.pickerHelp), findsOneWidget);
+    expect(find.text(S.addPicture), findsOneWidget);
+    expect(find.text(S.addDocument), findsOneWidget);
+  });
+
   testWidgets('timetable screen shows an empty state then an uploaded image', (
     tester,
   ) async {

@@ -144,6 +144,13 @@ abstract final class S {
   static const filesTab = 'Files';
   static const newFolder = 'New folder';
   static const addFile = 'Add file';
+  static const chooseFileType = 'What do you want to add?';
+  static const addDocument = 'Document';
+  static const pickerHelp =
+      'If the picker opens on “Recent”, tap the menu and choose Downloads '
+      'or Internal storage.';
+  static const noFileSelected = 'No file selected. Browse Downloads or '
+      'Internal storage in the picker.';
   static const folderName = 'Folder name';
   static const rootFolder = 'All files';
   static const filesWord = 'files';

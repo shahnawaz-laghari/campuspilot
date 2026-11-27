@@ -269,8 +269,68 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
   }
 
   Future<void> _addFiles() async {
-    final picked = await FilePicker.pickFiles();
-    if (picked.isEmpty) return;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+              child: Text(
+                S.chooseFileType,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(
+                S.pickerHelp,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.image_outlined),
+              title: Text(S.addPicture),
+              onTap: () => Navigator.of(context).pop('image'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: const Text(S.addDocument),
+              onTap: () => Navigator.of(context).pop('document'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+
+    final picked = await FilePicker.pickFiles(
+      type: choice == 'image' ? FileType.image : FileType.custom,
+      allowedExtensions: choice == 'image'
+          ? null
+          : const [
+              'pdf',
+              'doc',
+              'docx',
+              'xls',
+              'xlsx',
+              'ppt',
+              'pptx',
+              'txt',
+              'rtf',
+              'zip',
+            ],
+    );
+    if (picked.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(S.noFileSelected)));
+      }
+      return;
+    }
 
     final repository = ref.read(courseFileRepositoryProvider);
     var added = 0;
