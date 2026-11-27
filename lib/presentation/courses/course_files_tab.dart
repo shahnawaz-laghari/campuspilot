@@ -7,6 +7,7 @@ import '../../domain/models/course.dart';
 import '../../domain/models/course_file.dart';
 import '../../domain/models/course_folder.dart';
 import '../../domain/services/mime_types.dart';
+import '../../data/document_picker.dart';
 import '../format.dart';
 import '../files/file_opener.dart';
 import '../providers.dart';
@@ -306,23 +307,16 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
     );
     if (choice == null || !mounted) return;
 
-    final picked = await FilePicker.pickFiles(
-      type: choice == 'image' ? FileType.image : FileType.custom,
-      allowedExtensions: choice == 'image'
-          ? null
-          : const [
-              'pdf',
-              'doc',
-              'docx',
-              'xls',
-              'xlsx',
-              'ppt',
-              'pptx',
-              'txt',
-              'rtf',
-              'zip',
-            ],
-    );
+    final List<PickedDocument> picked;
+    if (choice == 'image') {
+      final files = await FilePicker.pickFiles(type: FileType.image);
+      picked = [
+        for (final file in files)
+          PickedDocument(name: file.name, bytes: await file.readAsBytes()),
+      ];
+    } else {
+      picked = await const NativeDocumentPicker().pick();
+    }
     if (picked.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -336,12 +330,11 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
     var added = 0;
     for (final file in picked) {
       try {
-        final bytes = await file.readAsBytes();
         await repository.addFile(
           courseId: widget.course.id,
           folderId: _folderId,
           name: file.name,
-          bytes: bytes,
+          bytes: file.bytes,
           mimeType: mimeForFileName(file.name),
           nowUtc: ref.read(clockProvider)(),
         );
