@@ -5,6 +5,7 @@ import android.content.ContentResolver
 import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
+import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.provider.OpenableColumns
@@ -49,6 +50,7 @@ class DocumentPickerPlugin(private val activity: Activity) :
             "pickFolder" -> launchFolderPicker(result)
             "listFolder" -> listFolder(call, result)
             "copyDocuments" -> copyDocuments(call, result)
+            "storageRoots" -> storageRoots(result)
             else -> result.notImplemented()
         }
     }
@@ -166,6 +168,31 @@ class DocumentPickerPlugin(private val activity: Activity) :
         } catch (e: Exception) {
             result.error("io_error", e.message ?: "Could not list folder", null)
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun storageRoots(result: MethodChannel.Result) {
+        val roots = linkedMapOf<String, String>()
+        fun add(label: String, type: String?) {
+            try {
+                val dir = if (type == null) {
+                    Environment.getExternalStorageDirectory()
+                } else {
+                    Environment.getExternalStoragePublicDirectory(type)
+                }
+                if (dir.exists()) roots[label] = dir.absolutePath
+            } catch (_: Exception) {
+                // Root not available on this device.
+            }
+        }
+        add("Internal storage", null)
+        add("Download", Environment.DIRECTORY_DOWNLOADS)
+        add("Documents", Environment.DIRECTORY_DOCUMENTS)
+        add("Pictures", Environment.DIRECTORY_PICTURES)
+        add("DCIM", Environment.DIRECTORY_DCIM)
+        add("Music", Environment.DIRECTORY_MUSIC)
+        add("Movies", Environment.DIRECTORY_MOVIES)
+        result.success(roots)
     }
 
     private fun copyDocuments(call: MethodCall, result: MethodChannel.Result) {

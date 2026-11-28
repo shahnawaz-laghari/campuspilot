@@ -49,6 +49,7 @@ dependencies:
   file_picker: ^13.4.1
   equatable: ^3.0.0
   open_filex: ^5.0.0
+  permission_handler: ^13.0.2
 
 dev_dependencies:
   flutter_test:

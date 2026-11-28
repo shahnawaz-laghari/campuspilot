@@ -158,6 +158,13 @@ abstract final class S {
   static const browseError = 'Could not open this folder.';
   static const noItemsHere = 'Nothing here.';
   static const up = 'Up';
+  static const deviceFileBrowser = 'Device files';
+  static const allFilesHelp =
+      'Grant All files access to browse shared storage inside CampusPilot. '
+      'This is optional and only needed if the system picker does not work.';
+  static const grantAllFiles = 'Grant access';
+  static const permissionStillDenied =
+      'Access is still denied. Enable it in Settings, then return to the app.';
   static const pickerHelp =
       'Android may ignore the suggested Downloads folder. If the picker opens '
       'on “Recent”, tap the menu and choose Downloads or Internal storage.';

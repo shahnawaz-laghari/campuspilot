@@ -115,6 +115,13 @@ etc.). The app remembers that folder, lets you navigate it, select multiple
 files and import them. Access is limited to the folder you grant; the app does
 not request `MANAGE_EXTERNAL_STORAGE` and cannot read other apps' private data.
 
+If the system picker is broken on a device, **Add file → Device files** opens an
+optional in-app browser. It requests Android "All files access" (`permission_handler`),
+shows Download/Documents/Pictures/DCIM/Music/Movies roots from `Environment`,
+and lets you multi-select files. This permission is for sideloaded/student use;
+a Google Play release would need a policy justification. The app still cannot
+read other apps' private data or `Android/data`.
+
 ## Project layout
 
 - `lib/domain/` — pure Dart models, rules, calculators and repository

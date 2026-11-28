@@ -9,6 +9,7 @@ import 'courses/courses_screen.dart';
 import 'exams/exam_detail_screen.dart';
 import 'exams/exam_form_screen.dart';
 import 'exams/exams_screen.dart';
+import 'files/local_storage_browser_screen.dart';
 import 'files/storage_browser_screen.dart';
 import 'more/more_screen.dart';
 import 'semesters/semesters_screen.dart';
@@ -118,6 +119,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/storage-browser',
         builder: (context, state) => const StorageBrowserScreen(),
+      ),
+      GoRoute(
+        path: '/local-storage-browser',
+        builder: (context, state) => const LocalStorageBrowserScreen(),
       ),
       GoRoute(
         path: '/semesters',

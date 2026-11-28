@@ -309,15 +309,21 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
                 title: const Text(S.browseFolder),
                 onTap: () => Navigator.of(context).pop('folder'),
               ),
+            if (!kIsWeb)
+              ListTile(
+                leading: const Icon(Icons.storage_outlined),
+                title: const Text(S.deviceFileBrowser),
+                onTap: () => Navigator.of(context).pop('local'),
+              ),
           ],
         ),
       ),
     );
     if (choice == null || !mounted) return;
 
-    if (choice == 'folder') {
+    if (choice == 'folder' || choice == 'local') {
       final picked = await context.push<List<PickedDocument>>(
-        '/storage-browser',
+        choice == 'folder' ? '/storage-browser' : '/local-storage-browser',
       );
       if (picked == null || picked.isEmpty || !mounted) return;
       await _savePicked(picked);
