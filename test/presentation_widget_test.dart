@@ -14,8 +14,11 @@ import 'package:campuspilot_app/domain/services/reminder_planner.dart';
 import 'package:campuspilot_app/presentation/courses/course_detail_screen.dart';
 import 'package:campuspilot_app/presentation/courses/course_files_tab.dart';
 import 'package:campuspilot_app/presentation/courses/courses_screen.dart';
+import 'package:campuspilot_app/presentation/exams/exams_screen.dart';
 import 'package:campuspilot_app/presentation/files/storage_browser_screen.dart';
+import 'package:campuspilot_app/presentation/more/more_screen.dart';
 import 'package:campuspilot_app/presentation/providers.dart';
+import 'package:campuspilot_app/presentation/settings/settings_screen.dart';
 import 'package:campuspilot_app/presentation/strings.dart';
 import 'package:campuspilot_app/presentation/theme.dart';
 import 'package:campuspilot_app/presentation/tasks/task_detail_screen.dart';
@@ -522,5 +525,72 @@ void main() {
 
     expect(find.text(S.grantFolderBody), findsOneWidget);
     expect(find.text(S.grantFolder), findsWidgets);
+  });
+
+  testWidgets('exams screen renders tiles with a Material ink ancestor', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+          coursesProvider.overrideWith(
+            (ref) => Stream.value([buildCourse()]),
+          ),
+          examsProvider.overrideWith((ref) => Stream.value([buildExam()])),
+          examTopicsProvider.overrideWith(
+            (ref, examId) => Stream.value([buildTopic(examId: examId)]),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const ExamsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('CS301 · Algorithms'), findsOneWidget);
+  });
+
+  testWidgets('more and settings screens render their menu tiles', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+        ],
+        child: MaterialApp(theme: AppTheme.light(), home: const MoreScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text(S.allTasks), findsOneWidget);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const SettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text(S.reminders), findsOneWidget);
   });
 }

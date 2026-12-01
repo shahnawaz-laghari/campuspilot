@@ -54,12 +54,14 @@ class ExamsScreen extends ConsumerWidget {
                   localDateOf(dueLocal),
                 );
 
-                return Container(
+                return Card(
                   margin: const EdgeInsets.symmetric(vertical: 6),
-                  decoration: BoxDecoration(
-                    color: scheme.surface,
+                  elevation: 0,
+                  color: scheme.surface,
+                  surfaceTintColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
+                    side: BorderSide(
                       color: scheme.outlineVariant.withValues(alpha: 0.5),
                     ),
                   ),

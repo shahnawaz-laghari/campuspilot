@@ -272,12 +272,14 @@ class _SettingsCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Container(
+      child: Card(
         margin: const EdgeInsets.symmetric(vertical: 4),
-        decoration: BoxDecoration(
-          color: scheme.surface,
+        elevation: 0,
+        color: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
+          side: BorderSide(
             color: scheme.outlineVariant.withValues(alpha: 0.5),
           ),
         ),
