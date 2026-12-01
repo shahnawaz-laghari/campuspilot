@@ -89,7 +89,7 @@ class DateField extends StatelessWidget {
           errorText: errorText,
           suffixIcon: const Icon(Icons.calendar_today_outlined),
         ),
-        child: Text(value == null ? '—' : Fmt.date(value!)),
+        child: Text(value == null ? '-' : Fmt.date(value!)),
       ),
     );
   }
@@ -126,7 +126,7 @@ class TimeField extends StatelessWidget {
           errorText: errorText,
           suffixIcon: const Icon(Icons.schedule_outlined),
         ),
-        child: Text(minutes == null ? '—' : Fmt.minutes(minutes!)),
+        child: Text(minutes == null ? '-' : Fmt.minutes(minutes!)),
       ),
     );
   }
@@ -171,7 +171,7 @@ class DateTimeField extends StatelessWidget {
                 )
               : const Icon(Icons.event_outlined),
         ),
-        child: Text(value == null ? '—' : Fmt.dateTime(value!)),
+        child: Text(value == null ? '-' : Fmt.dateTime(value!)),
       ),
     );
   }

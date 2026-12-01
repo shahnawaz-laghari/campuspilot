@@ -47,4 +47,4 @@ final semesterServiceProvider = Provider<SemesterService>(
   (ref) => SemesterService(ref),
 );
 
-String courseDisplayName(Course course) => '${course.code} · ${course.name}';
+String courseDisplayName(Course course) => '${course.code} - ${course.name}';

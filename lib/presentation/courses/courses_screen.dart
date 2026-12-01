@@ -132,7 +132,7 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                             ),
                           ),
                           title: Text(
-                            '${course.code} · ${course.name}',
+                            '${course.code} - ${course.name}',
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w500),
                             maxLines: 2,
@@ -142,7 +142,7 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
                               '${course.creditHours.toStringAsFixed(1)} credits'
-                              '${course.archived ? ' · ${S.archivedCourses}' : ''}',
+                              '${course.archived ? ' - ${S.archivedCourses}' : ''}',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: scheme.onSurfaceVariant),
                             ),

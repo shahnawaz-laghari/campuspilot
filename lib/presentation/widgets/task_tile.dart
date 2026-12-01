@@ -91,7 +91,7 @@ class TaskTile extends StatelessWidget {
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              subtitleParts.join(' · '),
+              subtitleParts.join(' - '),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(

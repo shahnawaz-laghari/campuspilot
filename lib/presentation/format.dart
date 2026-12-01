@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 
 /// Presentation-only date/time formatting. All inputs are already local.
 abstract final class Fmt {
-  static final _dateTime = DateFormat('EEE d MMM · h:mm a');
+  static final _dateTime = DateFormat('EEE d MMM - h:mm a');
   static final _date = DateFormat('EEE d MMM yyyy');
   static final _time = DateFormat('h:mm a');
 

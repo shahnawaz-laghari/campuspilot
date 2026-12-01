@@ -33,34 +33,32 @@ class _CampusPilotAppState extends ConsumerState<CampusPilotApp> {
     });
   }
 
+  /// Temporary non-router shell used while settings load, on error and during
+  /// onboarding. `initialRoute: '/'` stops the browser URL (for example
+  /// `/more`) from being interpreted as a named route that does not exist in
+  /// this shell; GoRouter takes over from the URL again once settings load.
+  MaterialApp _plainApp(Widget home) => MaterialApp(
+    title: S.appName,
+    initialRoute: '/',
+    theme: AppTheme.light(),
+    darkTheme: AppTheme.dark(),
+    themeMode: ThemeMode.system,
+    home: home,
+  );
+
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final router = ref.watch(routerProvider);
 
     return settings.when(
-      loading: () => MaterialApp(
-        title: S.appName,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        home: const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
+      loading: () => _plainApp(
+        const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
-      error: (error, stack) => MaterialApp(
-        title: S.appName,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        home: const Scaffold(body: ErrorState()),
-      ),
+      error: (error, stack) => _plainApp(const Scaffold(body: ErrorState())),
       data: (value) {
         if (!value.onboardingDone) {
-          return MaterialApp(
-            title: S.appName,
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
-            home: const OnboardingScreen(),
-          );
+          return _plainApp(const OnboardingScreen());
         }
         return MaterialApp.router(
           title: S.appName,

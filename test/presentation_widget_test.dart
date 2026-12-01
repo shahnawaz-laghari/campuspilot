@@ -491,18 +491,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('CS301 · Algorithms'), findsOneWidget);
-    expect(find.text('DB201 · Database Systems'), findsOneWidget);
+    expect(find.text('CS301 - Algorithms'), findsOneWidget);
+    expect(find.text('DB201 - Database Systems'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'CS301');
     await tester.pumpAndSettle();
-    expect(find.text('DB201 · Database Systems'), findsNothing);
-    expect(find.text('CS301 · Algorithms'), findsOneWidget);
+    expect(find.text('DB201 - Database Systems'), findsNothing);
+    expect(find.text('CS301 - Algorithms'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'database');
     await tester.pumpAndSettle();
-    expect(find.text('DB201 · Database Systems'), findsOneWidget);
-    expect(find.text('CS301 · Algorithms'), findsNothing);
+    expect(find.text('DB201 - Database Systems'), findsOneWidget);
+    expect(find.text('CS301 - Algorithms'), findsNothing);
   });
 
   testWidgets('storage browser asks for a folder when none is granted', (
@@ -554,7 +554,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('CS301 · Algorithms'), findsOneWidget);
+    expect(find.text('CS301 - Algorithms'), findsOneWidget);
   });
 
   testWidgets('more and settings screens render their menu tiles', (

@@ -89,7 +89,7 @@ class ExamsScreen extends ConsumerWidget {
                     title: Text(
                       course == null
                           ? S.examTopics
-                          : '${course.code} · ${course.name}',
+                          : '${course.code} - ${course.name}',
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),

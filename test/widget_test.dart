@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:campuspilot_app/domain/models/app_settings.dart';
 import 'package:campuspilot_app/domain/repositories/settings_repository.dart';
 import 'package:campuspilot_app/domain/scheduler/reminder_scheduler.dart';
 import 'package:campuspilot_app/domain/services/reminder_planner.dart';
+import 'package:campuspilot_app/app.dart';
 import 'package:campuspilot_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:campuspilot_app/presentation/providers.dart';
 import 'package:campuspilot_app/presentation/strings.dart';
@@ -18,6 +21,14 @@ class _FakeSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> save(AppSettings value) async => settings = value;
+}
+
+class _PendingSettingsRepository implements SettingsRepository {
+  @override
+  Future<AppSettings> load() => Completer<AppSettings>().future;
+
+  @override
+  Future<void> save(AppSettings settings) async {}
 }
 
 class _FakeScheduler implements ReminderScheduler {
@@ -99,5 +110,23 @@ void main() {
     >{})?.color;
     expect(selected, dark.colorScheme.onPrimaryContainer);
     expect(unselected, dark.colorScheme.onSurfaceVariant);
+  });
+
+  testWidgets('loading shell ignores a deep browser route', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _PendingSettingsRepository(),
+          ),
+          reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
+        ],
+        child: const CampusPilotApp(),
+      ),
+    );
+    await tester.pump();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.initialRoute, '/');
   });
 }

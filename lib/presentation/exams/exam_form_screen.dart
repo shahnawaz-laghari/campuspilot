@@ -71,7 +71,7 @@ class _ExamFormScreenState extends ConsumerState<ExamFormScreen> {
     try {
       final task = Task(
         courseId: courseId,
-        title: '${S.typeExam}${course == null ? '' : ' · ${course.code}'}',
+        title: '${S.typeExam}${course == null ? '' : ' - ${course.code}'}',
         type: TaskType.exam,
         dueAt: dueUtc,
         createdAt: now,
@@ -135,7 +135,7 @@ class _ExamFormScreenState extends ConsumerState<ExamFormScreen> {
                 DropdownMenuItem(
                   value: course.id,
                   child: Text(
-                    '${course.code} · ${course.name}',
+                    '${course.code} - ${course.name}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

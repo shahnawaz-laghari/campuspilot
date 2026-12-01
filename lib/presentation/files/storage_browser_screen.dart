@@ -221,7 +221,7 @@ class _StorageBrowserScreenState extends ConsumerState<StorageBrowserScreen> {
                             ? null
                             : Text(
                                 '${Fmt.bytes(entry.size)}'
-                                '${entry.mimeType == null ? '' : ' · ${entry.mimeType}'}',
+                                '${entry.mimeType == null ? '' : ' - ${entry.mimeType}'}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),

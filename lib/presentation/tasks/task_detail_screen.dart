@@ -224,7 +224,7 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
                 DropdownMenuItem(
                   value: course.id,
                   child: Text(
-                    '${course.code} · ${course.name}',
+                    '${course.code} - ${course.name}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -312,7 +312,7 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
           const SizedBox(height: 8),
           if (task.completedAt != null)
             Text(
-              '${S.statusCompleted} · ${Fmt.dateTime(task.completedAt!.toLocal())}',
+              '${S.statusCompleted} - ${Fmt.dateTime(task.completedAt!.toLocal())}',
               style: theme.textTheme.bodySmall,
             ),
         ],

@@ -167,7 +167,7 @@ abstract final class S {
       'Access is still denied. Enable it in Settings, then return to the app.';
   static const pickerHelp =
       'Android may ignore the suggested Downloads folder. If the picker opens '
-      'on “Recent”, tap the menu and choose Downloads or Internal storage.';
+      'on "Recent", tap the menu and choose Downloads or Internal storage.';
   static const noFileSelected = 'No file selected. Browse Downloads or '
       'Internal storage in the picker.';
   static const folderName = 'Folder name';
@@ -404,5 +404,5 @@ abstract final class S {
   static const routeNotFound = 'Page not found.';
   static const saveFailed = 'Could not save. Please try again.';
   static const deleteFailed = 'Could not delete. Please try again.';
-  static const loading = 'Loading…';
+  static const loading = 'Loading...';
 }

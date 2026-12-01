@@ -182,7 +182,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                     DropdownMenuItem(
                       value: course.id,
                       child: Text(
-                        '${course.code} · ${course.name}',
+                        '${course.code} - ${course.name}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

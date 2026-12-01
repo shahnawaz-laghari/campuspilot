@@ -103,7 +103,7 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
                               style: theme.textTheme.titleMedium,
                             ),
                             subtitle: Text(
-                              '${_countInside(folder.id, folders, files)} · '
+                              '${_countInside(folder.id, folders, files)} - '
                               '${Fmt.date(folder.createdAt.toLocal())}',
                             ),
                             trailing: Row(
@@ -147,7 +147,7 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
                               style: theme.textTheme.titleMedium,
                             ),
                             subtitle: Text(
-                              '${file.sizeLabel} · '
+                              '${file.sizeLabel} - '
                               '${Fmt.date(file.createdAt.toLocal())}',
                             ),
                             trailing: Row(
@@ -206,7 +206,7 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
   ) {
     final subfolders = folders.where((f) => f.parentId == folderId).length;
     final count = files.where((f) => f.folderId == folderId).length;
-    return '$count ${S.filesWord} · $subfolders ${S.foldersWord}';
+    return '$count ${S.filesWord} - $subfolders ${S.foldersWord}';
   }
 
   IconData _iconFor(String name) {

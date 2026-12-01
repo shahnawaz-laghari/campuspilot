@@ -109,7 +109,7 @@ class _SemestersScreenState extends ConsumerState<SemestersScreen> {
                       ],
                     ),
                     subtitle: Text(
-                      '${Fmt.date(semester.startDate.toLocal())} – '
+                      '${Fmt.date(semester.startDate.toLocal())} - '
                       '${Fmt.date(semester.endDate.toLocal())}',
                     ),
                     trailing: semester.isActive

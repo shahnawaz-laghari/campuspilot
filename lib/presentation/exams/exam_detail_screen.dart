@@ -95,14 +95,14 @@ class ExamDetailScreen extends ConsumerWidget {
                   Text(
                     course == null
                         ? S.examsTitle
-                        : '${course.code} · ${course.name}',
+                        : '${course.code} - ${course.name}',
                     style: theme.textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
                   InfoRow(label: S.taskDueDate, value: Fmt.dateTime(dueLocal)),
                   InfoRow(
                     label: S.examRoom,
-                    value: exam.room ?? '—',
+                    value: exam.room ?? '-',
                   ),
                   InfoRow(
                     label: S.countdownLabel,
@@ -117,7 +117,7 @@ class ExamDetailScreen extends ConsumerWidget {
                   InfoRow(
                     label: S.revision,
                     value: topics.isEmpty
-                        ? '—'
+                        ? '-'
                         : '${((done / topics.length) * 100).toStringAsFixed(0)}%'
                               ' ($done/${topics.length})',
                   ),

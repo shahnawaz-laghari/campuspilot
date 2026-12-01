@@ -20,7 +20,7 @@ class CourseSettingsTab extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          '${course.code} · ${course.creditHours.toStringAsFixed(1)} credits',
+          '${course.code} - ${course.creditHours.toStringAsFixed(1)} credits',
           style: theme.textTheme.titleMedium,
         ),
         const SizedBox(height: 16),
