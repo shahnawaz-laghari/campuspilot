@@ -29,7 +29,15 @@ class SemesterService {
     for (final semester in all) {
       if (semester.id == id) return semester;
     }
-    return all.first;
+    // The insert above succeeded, so fall back to the known values rather
+    // than throwing if an unusual repository implementation returns no rows.
+    return Semester(
+      id: id,
+      name: 'My Semester',
+      startDate: start,
+      endDate: start.add(const Duration(days: 120)),
+      isActive: true,
+    );
   }
 
   Future<int> ensureActiveId() async => (await ensureActive()).id;

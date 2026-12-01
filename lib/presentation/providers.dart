@@ -77,7 +77,9 @@ final notificationPermissionProvider = FutureProvider<bool>((ref) async {
   try {
     return await ref.watch(reminderSchedulerProvider).hasPermission();
   } on Object {
-    return true;
+    // Treat a failed permission query as denied so the in-app fallback is
+    // always visible (same policy as ReminderCoordinator.hasPermission).
+    return false;
   }
 });
 

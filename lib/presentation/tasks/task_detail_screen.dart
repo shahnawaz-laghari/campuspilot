@@ -88,7 +88,7 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
     _type = task.type;
     _priority = task.priority;
     _status = task.status;
-    _dueLocal = task.dueAt.toLocal();
+    _dueLocal = ref.read(toLocalProvider)(task.dueAt);
     _reminder = task.reminderEnabled;
   }
 
@@ -115,7 +115,7 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
         title: title,
         courseId: _courseId,
         type: _type,
-        dueAt: _dueLocal.toUtc(),
+        dueAt: ref.read(toUtcProvider)(_dueLocal),
         priority: _priority,
         status: status,
         notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),

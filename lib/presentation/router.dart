@@ -22,9 +22,15 @@ import 'tasks/task_detail_screen.dart';
 import 'timetable/timetable_screen.dart';
 import 'today/today_screen.dart';
 
+/// Shared fallback for unknown routes and malformed path parameters.
+Widget invalidRoute() => const Scaffold(
+  body: Center(child: Text(S.routeNotFound)),
+);
+
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/today',
+    errorBuilder: (context, state) => invalidRoute(),
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -70,15 +76,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/courses/:id',
-        builder: (context, state) => CourseDetailScreen(
-          courseId: int.parse(state.pathParameters['id']!),
-        ),
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) return invalidRoute();
+          return CourseDetailScreen(courseId: id);
+        },
       ),
       GoRoute(
         path: '/courses/:id/edit',
-        builder: (context, state) => CourseFormScreen(
-          courseId: int.parse(state.pathParameters['id']!),
-        ),
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) return invalidRoute();
+          return CourseFormScreen(courseId: id);
+        },
       ),
       GoRoute(
         path: '/tasks',
@@ -94,19 +104,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           taskId: int.tryParse(state.pathParameters['id'] ?? ''),
         ),
       ),
-      GoRoute(
-        path: '/exams',
-        builder: (context, state) => const ExamsScreen(),
-      ),
+      GoRoute(path: '/exams', builder: (context, state) => const ExamsScreen()),
       GoRoute(
         path: '/exams/new',
         builder: (context, state) => const ExamFormScreen(),
       ),
       GoRoute(
         path: '/exams/:id',
-        builder: (context, state) => ExamDetailScreen(
-          examId: int.parse(state.pathParameters['id']!),
-        ),
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) return invalidRoute();
+          return ExamDetailScreen(examId: id);
+        },
       ),
       GoRoute(
         path: '/settings',
@@ -139,6 +148,8 @@ class _HomeShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
@@ -147,24 +158,28 @@ class _HomeShell extends StatelessWidget {
           index,
           initialLocation: index == navigationShell.currentIndex,
         ),
+        backgroundColor: scheme.surface,
+        elevation: 0,
+        indicatorColor: scheme.primaryContainer,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.today_outlined),
-            selectedIcon: Icon(Icons.today),
+            selectedIcon: Icon(Icons.today_rounded),
             label: S.navToday,
           ),
           NavigationDestination(
             icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
+            selectedIcon: Icon(Icons.menu_book_rounded),
             label: S.navCourses,
           ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month),
+            selectedIcon: Icon(Icons.calendar_month_rounded),
             label: S.navTimetable,
           ),
           NavigationDestination(
-            icon: Icon(Icons.more_horiz),
+            icon: Icon(Icons.more_horiz_rounded),
+            selectedIcon: Icon(Icons.more_horiz_rounded),
             label: S.navMore,
           ),
         ],

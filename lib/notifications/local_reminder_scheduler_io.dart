@@ -29,16 +29,20 @@ class LocalReminderScheduler implements ReminderScheduler {
   /// simply means reminders stay in-app.
   static Future<LocalReminderScheduler> create() async {
     final plugin = FlutterLocalNotificationsPlugin();
-    await plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        iOS: DarwinInitializationSettings(
-          requestAlertPermission: false,
-          requestBadgePermission: false,
-          requestSoundPermission: false,
+    try {
+      await plugin.initialize(
+        settings: const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          iOS: DarwinInitializationSettings(
+            requestAlertPermission: false,
+            requestBadgePermission: false,
+            requestSoundPermission: false,
+          ),
         ),
-      ),
-    );
+      );
+    } on Object {
+      // Notifications are best-effort: the in-app reminder list still works.
+    }
     return LocalReminderScheduler(plugin);
   }
 

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import '../models/app_settings.dart';
 import '../models/course.dart';
+import '../models/course_file.dart';
+import '../models/course_folder.dart';
 import '../models/enums.dart';
 import '../models/exam.dart';
 import '../models/exam_topic.dart';
@@ -27,6 +29,8 @@ class BackupData {
     required this.exams,
     required this.examTopics,
     required this.settings,
+    this.folders = const [],
+    this.files = const [],
     this.exportedAt,
   });
 
@@ -36,6 +40,10 @@ class BackupData {
   final List<Exam> exams;
   final List<ExamTopic> examTopics;
   final AppSettings settings;
+
+  /// Course document metadata. File bytes stay on the device.
+  final List<CourseFolder> folders;
+  final List<CourseFile> files;
   final DateTime? exportedAt;
 
   int get totalRecords =>
@@ -43,11 +51,13 @@ class BackupData {
       courses.length +
       tasks.length +
       exams.length +
-      examTopics.length;
+      examTopics.length +
+      folders.length +
+      files.length;
 }
 
 /// Current backup schema version.
-const int backupVersion = 2;
+const int backupVersion = 3;
 
 String encodeBackup(BackupData data) => jsonEncode({
   'version': backupVersion,
@@ -58,6 +68,8 @@ String encodeBackup(BackupData data) => jsonEncode({
   'tasks': [for (final e in data.tasks) _taskToJson(e)],
   'exams': [for (final e in data.exams) _examToJson(e)],
   'examTopics': [for (final e in data.examTopics) _examTopicToJson(e)],
+  'folders': [for (final e in data.folders) _folderToJson(e)],
+  'files': [for (final e in data.files) _fileToJson(e)],
   'settings': _settingsToJson(data.settings),
 });
 
@@ -92,6 +104,8 @@ BackupData decodeBackup(String source) {
       tasks: _list(decoded, 'tasks').map(_taskFromJson).toList(),
       exams: _list(decoded, 'exams').map(_examFromJson).toList(),
       examTopics: _list(decoded, 'examTopics').map(_examTopicFromJson).toList(),
+      folders: _list(decoded, 'folders').map(_folderFromJson).toList(),
+      files: _list(decoded, 'files').map(_fileFromJson).toList(),
       settings: decoded['settings'] is Map<String, Object?>
           ? _settingsFromJson(decoded['settings'] as Map<String, Object?>)
           : const AppSettings(),
@@ -245,4 +259,42 @@ AppSettings _settingsFromJson(Map<String, Object?> j) => AppSettings(
   onboardingDone: j['onboardingDone'] == null
       ? false
       : _bool(j['onboardingDone']),
+);
+
+Map<String, Object?> _folderToJson(CourseFolder e) => {
+  'id': e.id,
+  'courseId': e.courseId,
+  'parentId': e.parentId,
+  'name': e.name,
+  'createdAt': _dateStr(e.createdAt),
+};
+
+CourseFolder _folderFromJson(Map<String, Object?> j) => CourseFolder(
+  id: _int(j['id']),
+  courseId: _int(j['courseId']),
+  parentId: j['parentId'] == null ? null : _int(j['parentId']),
+  name: _str(j['name']),
+  createdAt: _date(j['createdAt']),
+);
+
+Map<String, Object?> _fileToJson(CourseFile e) => {
+  'id': e.id,
+  'courseId': e.courseId,
+  'folderId': e.folderId,
+  'name': e.name,
+  'storedPath': e.storedPath,
+  'sizeBytes': e.sizeBytes,
+  'mimeType': e.mimeType,
+  'createdAt': _dateStr(e.createdAt),
+};
+
+CourseFile _fileFromJson(Map<String, Object?> j) => CourseFile(
+  id: _int(j['id']),
+  courseId: _int(j['courseId']),
+  folderId: j['folderId'] == null ? null : _int(j['folderId']),
+  name: _str(j['name']),
+  storedPath: _str(j['storedPath']),
+  sizeBytes: _int(j['sizeBytes']),
+  mimeType: _strOrNull(j['mimeType']),
+  createdAt: _date(j['createdAt']),
 );

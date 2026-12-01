@@ -127,6 +127,22 @@ void main() {
     );
     await exams.create(buildExam(courseId: courseId, taskId: taskId));
     await exams.addTopic(buildTopic());
+    final fileStore = DriftCourseFileRepository(db, FakeFileStorage());
+    final folderId = await fileStore.createFolder(
+      CourseFolder(
+        courseId: courseId,
+        name: 'Lectures',
+        createdAt: DateTime.utc(2025, 3, 1),
+      ),
+    );
+    await fileStore.addFile(
+      courseId: courseId,
+      folderId: folderId,
+      name: 'lecture.pdf',
+      bytes: Uint8List.fromList([1, 2, 3]),
+      mimeType: 'application/pdf',
+      nowUtc: DateTime.utc(2025, 3, 2),
+    );
 
     final repository = DriftBackupRepository(db, _MemorySettings());
     final json = await repository.exportJson();
@@ -141,6 +157,12 @@ void main() {
     );
     expect((await DriftTaskRepository(freshDb).getAll()).length, 2);
     expect((await DriftExamRepository(freshDb).getAll()).length, 1);
+
+    // The document library metadata must survive the restore; only bytes are
+    // intentionally device-local and excluded from backups.
+    final restoredFiles = DriftCourseFileRepository(freshDb, FakeFileStorage());
+    expect(await restoredFiles.getFolders(courseId), hasLength(1));
+    expect((await restoredFiles.getFiles(courseId)).single.name, 'lecture.pdf');
   });
 
   test('tasks CSV has a header and one row per record', () async {

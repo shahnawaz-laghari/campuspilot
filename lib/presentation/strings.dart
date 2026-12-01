@@ -401,5 +401,8 @@ abstract final class S {
   // Empty state / errors
   static const errorTitle = 'Something went wrong';
   static const errorBody = 'Nothing was lost. Try again.';
+  static const routeNotFound = 'Page not found.';
+  static const saveFailed = 'Could not save. Please try again.';
+  static const deleteFailed = 'Could not delete. Please try again.';
   static const loading = 'Loading…';
 }

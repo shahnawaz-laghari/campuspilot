@@ -79,13 +79,12 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          settingsRepositoryProvider.overrideWithValue(_FakeSettingsRepository()),
+          settingsRepositoryProvider.overrideWithValue(
+            _FakeSettingsRepository(),
+          ),
           reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
         ],
-        child: MaterialApp(
-          theme: dark,
-          home: const OnboardingScreen(),
-        ),
+        child: MaterialApp(theme: dark, home: const OnboardingScreen()),
       ),
     );
 

@@ -14,7 +14,7 @@ class TimetableScreen extends ConsumerWidget {
   Widget _emptyState(BuildContext context, WidgetRef ref) {
     return EmptyState(
       message: S.noTimetableYet,
-      icon: Icons.image_outlined,
+      icon: Icons.calendar_month_rounded,
       actionLabel: S.addPicture,
       onAction: () => _pickPicture(context, ref),
     );
@@ -29,9 +29,8 @@ class TimetableScreen extends ConsumerWidget {
     await ref.read(timetableRepositoryProvider).save(bytes);
     ref.invalidate(timetablePictureProvider);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text(S.pictureSaved)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text(S.pictureSaved)));
   }
 
   Future<void> _deletePicture(BuildContext context, WidgetRef ref) async {
@@ -46,14 +45,14 @@ class TimetableScreen extends ConsumerWidget {
     await ref.read(timetableRepositoryProvider).clear();
     ref.invalidate(timetablePictureProvider);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text(S.pictureDeleted)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text(S.pictureDeleted)));
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final picture = ref.watch(timetablePictureProvider);
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -64,7 +63,7 @@ class TimetableScreen extends ConsumerWidget {
                 ? const SizedBox.shrink()
                 : IconButton(
                     onPressed: () => _deletePicture(context, ref),
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(Icons.delete_outline_rounded),
                     tooltip: S.delete,
                   ),
             loading: () => const SizedBox.shrink(),
@@ -74,10 +73,8 @@ class TimetableScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _pickPicture(context, ref),
-        icon: const Icon(Icons.image_outlined),
-        label: Text(
-          picture.value == null ? S.addPicture : S.replacePicture,
-        ),
+        icon: const Icon(Icons.image_rounded),
+        label: Text(picture.value == null ? S.addPicture : S.replacePicture),
       ),
       body: picture.when(
         loading: () => _emptyState(context, ref),
@@ -87,25 +84,38 @@ class TimetableScreen extends ConsumerWidget {
           return Column(
             children: [
               Expanded(
-                child: InteractiveViewer(
-                  minScale: 0.5,
-                  maxScale: 4,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Image.memory(
-                      bytes,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) =>
-                          const Icon(Icons.broken_image_outlined, size: 64),
+                child: Container(
+                  margin: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: InteractiveViewer(
+                      minScale: 0.5,
+                      maxScale: 4,
+                      child: Image.memory(
+                        bytes,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => Center(
+                          child: Icon(
+                            Icons.broken_image_rounded,
+                            size: 64,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(bottom: 96),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                 child: Text(
                   S.timetableHelp,
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: scheme.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
               ),

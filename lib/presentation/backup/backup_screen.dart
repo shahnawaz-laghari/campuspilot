@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'backup_share_io.dart'
     if (dart.library.html) 'backup_share_web.dart';
 import '../providers.dart';
+import '../reminder_coordinator.dart';
 import '../strings.dart';
 import '../widgets/confirm_dialog.dart';
 
@@ -64,8 +65,18 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     }
     if (files.isEmpty) return;
 
-    final bytes = await files.first.readAsBytes();
-    final content = utf8.decode(bytes);
+    late final String content;
+    try {
+      final bytes = await files.first.readAsBytes();
+      content = utf8.decode(bytes);
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(S.importFailed)));
+      }
+      return;
+    }
     if (!mounted) return;
 
     final confirmed = await showConfirmDialog(
@@ -79,6 +90,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     setState(() => _busy = true);
     try {
       await ref.read(backupRepositoryProvider).importJson(content);
+      // Restored settings and tasks must be reflected immediately, including
+      // their notifications.
+      ref.invalidate(settingsProvider);
+      await ref.read(reminderCoordinatorProvider).rescheduleAll();
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,

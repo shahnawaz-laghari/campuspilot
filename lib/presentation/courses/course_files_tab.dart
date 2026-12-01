@@ -49,9 +49,7 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
 
     final current = _folderId == null
         ? null
-        : folders
-            .where((folder) => folder.id == _folderId)
-            .firstOrNull;
+        : folders.where((folder) => folder.id == _folderId).firstOrNull;
 
     return Scaffold(
       body: Column(
@@ -256,18 +254,19 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
     final trimmed = name?.trim();
     if (trimmed == null || trimmed.isEmpty) return;
 
-    await ref.read(courseFileRepositoryProvider).createFolder(
-      CourseFolder(
-        courseId: widget.course.id,
-        parentId: _folderId,
-        name: trimmed,
-        createdAt: ref.read(clockProvider)(),
-      ),
-    );
+    await ref
+        .read(courseFileRepositoryProvider)
+        .createFolder(
+          CourseFolder(
+            courseId: widget.course.id,
+            parentId: _folderId,
+            name: trimmed,
+            createdAt: ref.read(clockProvider)(),
+          ),
+        );
     if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text(S.folderCreated)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text(S.folderCreated)));
     }
   }
 
@@ -276,46 +275,48 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
       context: context,
       useSafeArea: true,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-              child: Text(
-                S.chooseFileType,
-                style: Theme.of(context).textTheme.titleMedium,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                child: Text(
+                  S.chooseFileType,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                S.pickerHelp,
-                style: Theme.of(context).textTheme.bodySmall,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text(
+                  S.pickerHelp,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.image_outlined),
-              title: Text(S.addPicture),
-              onTap: () => Navigator.of(context).pop('image'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.description_outlined),
-              title: const Text(S.addDocument),
-              onTap: () => Navigator.of(context).pop('document'),
-            ),
-            if (!kIsWeb)
               ListTile(
-                leading: const Icon(Icons.folder_open_outlined),
-                title: const Text(S.browseFolder),
-                onTap: () => Navigator.of(context).pop('folder'),
+                leading: const Icon(Icons.image_outlined),
+                title: Text(S.addPicture),
+                onTap: () => Navigator.of(context).pop('image'),
               ),
-            if (!kIsWeb)
               ListTile(
-                leading: const Icon(Icons.storage_outlined),
-                title: const Text(S.deviceFileBrowser),
-                onTap: () => Navigator.of(context).pop('local'),
+                leading: const Icon(Icons.description_outlined),
+                title: const Text(S.addDocument),
+                onTap: () => Navigator.of(context).pop('document'),
               ),
-          ],
+              if (!kIsWeb)
+                ListTile(
+                  leading: const Icon(Icons.folder_open_outlined),
+                  title: const Text(S.browseFolder),
+                  onTap: () => Navigator.of(context).pop('folder'),
+                ),
+              if (!kIsWeb)
+                ListTile(
+                  leading: const Icon(Icons.storage_outlined),
+                  title: const Text(S.deviceFileBrowser),
+                  onTap: () => Navigator.of(context).pop('local'),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -342,9 +343,8 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
     }
     if (picked.isEmpty) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text(S.noFileSelected)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text(S.noFileSelected)));
       }
       return;
     }
@@ -372,9 +372,7 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
     }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(added == 0 ? S.uploadFailed : S.fileAdded),
-      ),
+      SnackBar(content: Text(added == 0 ? S.uploadFailed : S.fileAdded)),
     );
   }
 
@@ -391,9 +389,8 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
       );
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text(S.openFailed)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text(S.openFailed)));
       }
     }
   }
@@ -411,9 +408,8 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
       );
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text(S.errorBody)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text(S.errorBody)));
       }
     }
   }
@@ -427,9 +423,8 @@ class _CourseFilesTabState extends ConsumerState<CourseFilesTab> {
     if (!confirmed) return;
     await ref.read(courseFileRepositoryProvider).deleteFile(file.id);
     if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text(S.fileDeleted)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text(S.fileDeleted)));
     }
   }
 
@@ -467,9 +462,7 @@ class _Breadcrumb extends StatelessWidget {
       final parentId = node.parentId;
       node = parentId == null
           ? null
-          : folders
-              .where((folder) => folder.id == parentId)
-              .firstOrNull;
+          : folders.where((folder) => folder.id == parentId).firstOrNull;
     }
 
     return Container(

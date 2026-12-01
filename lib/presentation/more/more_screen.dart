@@ -14,6 +14,7 @@ class MoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
     final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text(S.moreTitle)),
@@ -21,92 +22,115 @@ class MoreScreen extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           _Section(S.organise),
-          Card(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Column(
               children: [
-                _Row(
-                  icon: Icons.task_alt_outlined,
-                  title: S.allTasks,
-                  onTap: () => context.push('/tasks'),
-                ),
-                _Divider(),
-                _Row(
-                  icon: Icons.done_all,
-                  title: S.completedTasks,
-                  onTap: () => context.push('/tasks/completed'),
-                ),
-                _Divider(),
-                _Row(
-                  icon: Icons.school_outlined,
-                  title: S.examsTitle,
-                  onTap: () => context.push('/exams'),
+                _MenuCard(
+                  children: [
+                    _Row(
+                      icon: Icons.task_alt_rounded,
+                      title: S.allTasks,
+                      onTap: () => context.push('/tasks'),
+                    ),
+                    _Divider(),
+                    _Row(
+                      icon: Icons.done_all_rounded,
+                      title: S.completedTasks,
+                      onTap: () => context.push('/tasks/completed'),
+                    ),
+                    _Divider(),
+                    _Row(
+                      icon: Icons.school_rounded,
+                      title: S.examsTitle,
+                      onTap: () => context.push('/exams'),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
           _Section(S.manage),
-          Card(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Column(
               children: [
-                _Row(
-                  icon: Icons.calendar_view_month_outlined,
-                  title: S.semestersTitle,
-                  subtitle: S.semesterDates,
-                  onTap: () => context.push('/semesters'),
-                ),
-                _Divider(),
-                _Row(
-                  icon: Icons.settings_outlined,
-                  title: S.settingsTitle,
-                  subtitle:
-                      '${S.reminderTime}: ${Fmt.minutes(settings.reminderTime)}',
-                  onTap: () => context.push('/settings'),
-                ),
-                _Divider(),
-                _Row(
-                  icon: Icons.save_alt_outlined,
-                  title: S.backup,
-                  subtitle: S.exportHelp,
-                  onTap: () => context.push('/backup'),
+                _MenuCard(
+                  children: [
+                    _Row(
+                      icon: Icons.calendar_view_month_rounded,
+                      title: S.semestersTitle,
+                      subtitle: S.semesterDates,
+                      onTap: () => context.push('/semesters'),
+                    ),
+                    _Divider(),
+                    _Row(
+                      icon: Icons.tune_rounded,
+                      title: S.settingsTitle,
+                      subtitle:
+                          '${S.reminderTime}: ${Fmt.minutes(settings.reminderTime)}',
+                      onTap: () => context.push('/settings'),
+                    ),
+                    _Divider(),
+                    _Row(
+                      icon: Icons.save_alt_rounded,
+                      title: S.backup,
+                      subtitle: S.exportHelp,
+                      onTap: () => context.push('/backup'),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
           _Section(S.about),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.info_outline,
-                      color: scheme.onSecondaryContainer,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(S.about, style: Theme.of(context).textTheme.titleMedium),
-                        const SizedBox(height: 4),
-                        Text(
-                          S.aboutBody,
-                          style: Theme.of(context).textTheme.bodySmall,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: _MenuCard(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(14),
                         ),
-                      ],
-                    ),
+                        child: Icon(
+                          Icons.info_outline_rounded,
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              S.about,
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              S.aboutBody,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
@@ -123,14 +147,49 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 6),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          letterSpacing: 0.6,
-        ),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 18,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.3,
+            ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _MenuCard extends StatelessWidget {
+  const _MenuCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
+      child: Column(children: children),
     );
   }
 }
@@ -151,21 +210,36 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       leading: Container(
-        width: 42,
-        height: 42,
+        width: 44,
+        height: 44,
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, size: 21, color: scheme.primary),
+        child: Icon(icon, size: 22, color: scheme.primary),
       ),
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+      title: Text(
+        title,
+        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
+      ),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+      trailing: Icon(
+        Icons.chevron_right_rounded,
+        color: scheme.onSurfaceVariant,
+      ),
     );
   }
 }
@@ -176,8 +250,13 @@ class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 70),
-      child: Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
+      padding: const EdgeInsets.only(left: 72),
+      child: Divider(
+        height: 1,
+        thickness: 1,
+        color: Theme.of(context).colorScheme.outlineVariant
+            .withValues(alpha: 0.5),
+      ),
     );
   }
 }

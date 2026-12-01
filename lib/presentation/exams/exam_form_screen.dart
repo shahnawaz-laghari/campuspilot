@@ -8,6 +8,7 @@ import '../../domain/models/exam.dart';
 import '../../domain/models/exam_topic.dart';
 import '../../domain/models/task.dart';
 import '../providers.dart';
+import '../reminder_coordinator.dart';
 import '../strings.dart';
 import '../widgets/form_fields.dart';
 
@@ -64,20 +65,23 @@ class _ExamFormScreenState extends ConsumerState<ExamFormScreen> {
     });
 
     final now = ref.read(clockProvider)();
-    final dueUtc = dueLocal.toUtc();
+    final dueUtc = ref.read(toUtcProvider)(dueLocal);
     final course = ref
         .read(coursesByIdProvider)[courseId];
     try {
-      final taskId = await ref.read(taskRepositoryProvider).create(
-        Task(
-          courseId: courseId,
-          title: '${S.typeExam}${course == null ? '' : ' · ${course.code}'}',
-          type: TaskType.exam,
-          dueAt: dueUtc,
-          createdAt: now,
-          updatedAt: now,
-        ),
+      final task = Task(
+        courseId: courseId,
+        title: '${S.typeExam}${course == null ? '' : ' · ${course.code}'}',
+        type: TaskType.exam,
+        dueAt: dueUtc,
+        createdAt: now,
+        updatedAt: now,
       );
+      final taskId = await ref.read(taskRepositoryProvider).create(task);
+      // Exam tasks are tasks too: keep their reminders in sync.
+      await ref
+          .read(reminderCoordinatorProvider)
+          .syncTask(task.copyWith(id: taskId));
       final examId = await ref.read(examRepositoryProvider).create(
         Exam(
           courseId: courseId,
@@ -93,6 +97,11 @@ class _ExamFormScreenState extends ConsumerState<ExamFormScreen> {
       }
       if (!mounted) return;
       context.pop();
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(S.saveFailed)));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

@@ -23,8 +23,13 @@ class _CampusPilotAppState extends ConsumerState<CampusPilotApp> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await ref.read(semesterServiceProvider).ensureActive();
-      await ref.read(reminderCoordinatorProvider).rescheduleAll();
+      try {
+        await ref.read(semesterServiceProvider).ensureActive();
+        await ref.read(reminderCoordinatorProvider).rescheduleAll();
+      } on Object {
+        // Startup repairs are best-effort; the UI remains usable and can
+        // retry on the next launch.
+      }
     });
   }
 

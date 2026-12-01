@@ -116,6 +116,7 @@ void main() {
           ),
           reminderSchedulerProvider.overrideWithValue(_FakeScheduler()),
           clockProvider.overrideWithValue(() => testNow),
+          toUtcProvider.overrideWithValue((wall) => wall.toUtc()),
           coursesProvider.overrideWith((ref) => Stream.value(courses)),
           tasksProvider.overrideWith((ref) => Stream.value(<Task>[])),
           taskRepositoryProvider.overrideWithValue(tasks),

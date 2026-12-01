@@ -46,7 +46,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   @override
   void initState() {
     super.initState();
-    final tomorrow = DateTime.now().add(const Duration(days: 1));
+    final localNow = ref.read(clockProvider)().toLocal();
+    final tomorrow = localNow.add(const Duration(days: 1));
     _dueLocal = DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 23, 59);
 
     final courses = ref.read(coursesProvider).value ?? const <Course>[];
@@ -70,7 +71,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   }
 
   Future<void> _save() async {
-    final dueUtc = _dueLocal.toUtc();
+    final dueUtc = ref.read(toUtcProvider)(_dueLocal);
     final result = validateTask(
       TaskDraft(
         title: _titleController.text,

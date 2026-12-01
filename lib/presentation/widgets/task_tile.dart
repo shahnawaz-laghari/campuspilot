@@ -6,7 +6,6 @@ import '../../domain/models/task.dart';
 import '../format.dart';
 import '../labels.dart';
 import '../strings.dart';
-import 'status_chip.dart';
 
 /// One task row. [overdue] is computed by a provider, never in the widget.
 class TaskTile extends StatelessWidget {
@@ -32,6 +31,8 @@ class TaskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     final subtitleParts = <String>[
       if (course != null) course!.code,
       Fmt.dateTime(dueLocal),
@@ -40,70 +41,127 @@ class TaskTile extends StatelessWidget {
 
     return Semantics(
       button: onTap != null,
-      label: '${task.title}, ${subtitleParts.join(', ')}'
+      label:
+          '${task.title}, ${subtitleParts.join(', ')}'
           '${overdue ? ', ${S.overdueLabel}' : ''}',
       child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: overdue
+              ? BorderSide(
+                  color: scheme.error.withValues(alpha: 0.4),
+                  width: 1.5,
+                )
+              : BorderSide.none,
+        ),
         child: ListTile(
           onTap: onTap,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 8,
+          ),
           leading: Container(
-            width: 42,
-            height: 42,
+            width: 46,
+            height: 46,
             decoration: BoxDecoration(
-              color: overdue
-                  ? theme.colorScheme.errorContainer
-                  : theme.colorScheme.secondaryContainer,
+              color: overdue ? scheme.errorContainer : scheme.primaryContainer,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               Labels.taskTypeIcon(task.type),
-              size: 21,
+              size: 22,
               color: overdue
-                  ? theme.colorScheme.onErrorContainer
-                  : theme.colorScheme.onSecondaryContainer,
+                  ? scheme.onErrorContainer
+                  : scheme.onPrimaryContainer,
             ),
           ),
           title: Text(
-          task.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: overdue
-              ? theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.error,
-                  fontWeight: FontWeight.w600,
-                )
-              : theme.textTheme.titleMedium,
-        ),
-        subtitle: Text(
-          subtitleParts.join(' · '),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing:
-            trailing ??
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (overdue)
-                  const StatusChip.overdue(dense: true)
-                else if (task.priority == Priority.high)
-                  const StatusChip.priority(
-                    priority: Priority.high,
-                    dense: true,
-                  )
-                else if (task.status == TaskStatus.inProgress)
-                  StatusChip.taskStatus(
-                    taskStatus: task.status,
-                    dense: true,
-                  )
-                else
-                  const SizedBox.shrink(),
-              ],
+            task.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: overdue ? scheme.error : null,
+              fontWeight: overdue ? FontWeight.w600 : FontWeight.w500,
+              decoration: task.status == TaskStatus.completed
+                  ? TextDecoration.lineThrough
+                  : null,
             ),
           ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              subtitleParts.join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          trailing: trailing ?? _buildTrailing(context),
         ),
+      ),
     );
+  }
+
+  Widget _buildTrailing(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    if (overdue) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          S.overdueLabel,
+          style: TextStyle(
+            color: scheme.onErrorContainer,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+    }
+
+    if (task.priority == Priority.high) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: scheme.tertiaryContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          S.priorityHigh,
+          style: TextStyle(
+            color: scheme.onTertiaryContainer,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+    }
+
+    if (task.status == TaskStatus.inProgress) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: scheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          S.statusInProgress,
+          style: TextStyle(
+            color: scheme.onSecondaryContainer,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }

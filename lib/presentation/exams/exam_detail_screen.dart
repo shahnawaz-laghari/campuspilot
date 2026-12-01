@@ -7,6 +7,7 @@ import '../../domain/models/exam_topic.dart';
 import '../../domain/services/local_date.dart';
 import '../format.dart';
 import '../providers.dart';
+import '../reminder_coordinator.dart';
 import '../strings.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_state.dart';
@@ -57,8 +58,25 @@ class ExamDetailScreen extends ConsumerWidget {
                 body: S.deleteExamBody,
               );
               if (!confirmed) return;
-              await ref.read(examRepositoryProvider).delete(exam!.id);
-              if (context.mounted) context.pop();
+              try {
+                final current = exam!;
+                final task = await ref
+                    .read(taskRepositoryProvider)
+                    .getById(current.taskId);
+                if (task != null) {
+                  await ref
+                      .read(reminderCoordinatorProvider)
+                      .cancelTask(task);
+                  await ref.read(taskRepositoryProvider).delete(task.id);
+                }
+                await ref.read(examRepositoryProvider).delete(current.id);
+                if (context.mounted) context.pop();
+              } on Object {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text(S.deleteFailed)),
+                );
+              }
             },
             icon: const Icon(Icons.delete_outline),
             tooltip: S.delete,

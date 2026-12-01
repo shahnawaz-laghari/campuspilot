@@ -33,12 +33,12 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
     final visible = query.isEmpty
         ? courses
         : courses
-            .where(
-              (course) =>
-                  course.name.toLowerCase().contains(query) ||
-                  course.code.toLowerCase().contains(query),
-            )
-            .toList();
+              .where(
+                (course) =>
+                    course.name.toLowerCase().contains(query) ||
+                    course.code.toLowerCase().contains(query),
+              )
+              .toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -46,37 +46,41 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
         actions: [
           IconButton(
             onPressed: () => _showCopyCourses(context, ref),
-            icon: const Icon(Icons.copy_all_outlined),
+            icon: const Icon(Icons.copy_all_rounded),
             tooltip: S.copyCourses,
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/courses/new'),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text(S.addCourse),
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
               controller: _search,
-              textInputAction: TextInputAction.search,
               onChanged: (value) => setState(() => _query = value),
               decoration: InputDecoration(
                 hintText: S.searchCoursesHint,
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
-                        icon: const Icon(Icons.clear),
+                        icon: const Icon(Icons.clear_rounded),
                         tooltip: S.clearFilters,
                         onPressed: () {
                           _search.clear();
                           setState(() => _query = '');
                         },
                       ),
+                filled: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
           ),
@@ -91,22 +95,63 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                 : visible.isEmpty
                 ? EmptyState(
                     message: S.noMatchingCourses,
-                    icon: Icons.search_off_outlined,
+                    icon: Icons.search_off_rounded,
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 96),
+                    padding: const EdgeInsets.only(
+                      left: 12,
+                      right: 12,
+                      top: 4,
+                      bottom: 100,
+                    ),
                     itemCount: visible.length,
                     itemBuilder: (context, index) {
                       final course = visible[index];
+                      final scheme = Theme.of(context).colorScheme;
 
                       return Card(
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                         child: ListTile(
-                          onTap: () => context.push('/courses/${course.id}'),
-                          title: Text('${course.code} · ${course.name}'),
-                          subtitle: Text(
-                            '${course.creditHours.toStringAsFixed(1)} credits'
-                            '${course.archived ? ' · ${S.archivedCourses}' : ''}',
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
                           ),
+                          leading: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.book_rounded,
+                              color: scheme.onPrimaryContainer,
+                            ),
+                          ),
+                          title: Text(
+                            '${course.code} · ${course.name}',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w500),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              '${course.creditHours.toStringAsFixed(1)} credits'
+                              '${course.archived ? ' · ${S.archivedCourses}' : ''}',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: scheme.onSurfaceVariant),
+                            ),
+                          ),
+                          trailing: Icon(
+                            Icons.chevron_right_rounded,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          onTap: () => context.push('/courses/${course.id}'),
                         ),
                       );
                     },
@@ -125,27 +170,37 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
         .toList();
 
     if (active == null || sources.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(S.noSemestersToCopy)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text(S.noSemestersToCopy)));
       return;
     }
 
     final source = await showDialog<Semester>(
       context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text(S.copyCoursesTitle),
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Text(S.copyCoursesBody),
-          ),
-          const SizedBox(height: 8),
-          for (final semester in sources)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(semester),
-              child: Text(semester.name),
+      builder: (context) => AlertDialog(
+        title: Text(S.copyCoursesTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(S.copyCoursesBody),
+            const SizedBox(height: 16),
+            ...sources.map(
+              (semester) => ListTile(
+                leading: const Icon(Icons.calendar_today_rounded),
+                title: Text(semester.name),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                onTap: () => Navigator.of(context).pop(semester),
+              ),
             ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(S.cancel),
+          ),
         ],
       ),
     );
@@ -155,9 +210,8 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
         .read(courseRepositoryProvider)
         .copyCoursesFrom(source.id, active.id);
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(S.copyCoursesDone)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text(S.copyCoursesDone)));
     }
   }
 }

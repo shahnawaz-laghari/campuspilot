@@ -35,18 +35,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final coursesById = ref.watch(coursesByIdProvider);
 
     final showBanner = !permission && !_bannerDismissed;
-    final hasAnything =
-        tasks.any((t) => t.status != TaskStatus.completed);
+    final hasAnything = tasks.any((t) => t.status != TaskStatus.completed);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.todayTitle)),
+      appBar: AppBar(title: const Text(S.todayTitle), elevation: 0),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showQuickAddSheet(context),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text(S.quickAdd),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 96),
+        padding: const EdgeInsets.only(bottom: 100),
         children: [
           _TodayHeader(now: toLocal(now)),
           if (showBanner)
@@ -111,51 +110,61 @@ class _TodayHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Card(
-        color: scheme.primaryContainer,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: scheme.onPrimaryContainer.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.today_rounded,
-                  color: scheme.onPrimaryContainer,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      Fmt.date(now),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: scheme.onPrimaryContainer,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      S.todaySubtitle,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: scheme.onPrimaryContainer.withValues(
-                          alpha: 0.80,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              scheme.primaryContainer,
+              scheme.primaryContainer.withValues(alpha: 0.7),
             ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: scheme.onPrimaryContainer.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                Icons.today_rounded,
+                color: scheme.onPrimaryContainer,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    Fmt.date(now),
+                    style: textTheme.titleLarge?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    S.todaySubtitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: scheme.onPrimaryContainer.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -163,32 +172,34 @@ class _TodayHeader extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(this.title);
+  const _SectionHeader(this.title, {this.count = 0});
 
   final String title;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 6),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
       child: Row(
         children: [
           Container(
             width: 4,
-            height: 16,
+            height: 18,
             decoration: BoxDecoration(
               color: theme.colorScheme.primary,
               borderRadius: BorderRadius.circular(4),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
-              title,
-              style: theme.textTheme.labelLarge?.copyWith(
+              count > 0 ? '$title ($count)' : title,
+              style: theme.textTheme.titleSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
-                letterSpacing: 0.4,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.3,
               ),
               overflow: TextOverflow.ellipsis,
             ),
@@ -224,24 +235,33 @@ class _TaskGroup extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionHeader('$title (${tasks.length})'),
+        _SectionHeader(title, count: tasks.length),
         if (tasks.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             child: Text(
               emptyMessage,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           )
         else
-          for (final task in tasks)
-            TaskTile(
-              task: task,
-              dueLocal: toLocal(task.dueAt),
-              overdue: isOverdue(task, now),
-              course: coursesById[task.courseId],
-              onTap: () => context.push('/tasks/${task.id}'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(
+              children: [
+                for (final task in tasks)
+                  TaskTile(
+                    task: task,
+                    dueLocal: toLocal(task.dueAt),
+                    overdue: isOverdue(task, now),
+                    course: coursesById[task.courseId],
+                    onTap: () => context.push('/tasks/${task.id}'),
+                  ),
+              ],
             ),
+          ),
       ],
     );
   }
@@ -256,36 +276,56 @@ class _PermissionBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Card(
-      color: scheme.tertiaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: scheme.tertiaryContainer,
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.notifications_off_outlined, color: scheme.onTertiaryContainer),
-                const SizedBox(width: 8),
+                Icon(
+                  Icons.notifications_off_outlined,
+                  color: scheme.onTertiaryContainer,
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     S.notificationsOffTitle,
-                    style: Theme.of(context).textTheme.titleSmall,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: scheme.onTertiaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 IconButton(
                   onPressed: onDismiss,
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(Icons.close_rounded),
+                  iconSize: 20,
                   tooltip: S.dismiss,
                 ),
               ],
             ),
+            const SizedBox(height: 8),
             Padding(
-              padding: const EdgeInsets.only(left: 32),
-              child: Text(S.notificationsOffBody),
+              padding: const EdgeInsets.only(left: 44),
+              child: Text(
+                S.notificationsOffBody,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: scheme.onTertiaryContainer,
+                ),
+              ),
             ),
+            const SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.only(left: 32, top: 8),
+              padding: const EdgeInsets.only(left: 44),
               child: FilledButton.tonal(
                 onPressed: onEnable,
                 child: const Text(S.onboardingTitle3),
@@ -307,30 +347,65 @@ class _WorkloadCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Card(
-      color: scheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: scheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Icon(Icons.local_fire_department_outlined),
-                const SizedBox(width: 8),
+                Icon(
+                  Icons.local_fire_department_rounded,
+                  color: scheme.onSecondaryContainer,
+                ),
+                const SizedBox(width: 12),
                 Text(
                   S.workloadTitle,
-                  style: Theme.of(context).textTheme.titleSmall,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: scheme.onSecondaryContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
-            Text(S.workloadBody),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
+            Text(
+              S.workloadBody,
+              style: textTheme.bodyMedium?.copyWith(
+                color: scheme.onSecondaryContainer,
+              ),
+            ),
+            const SizedBox(height: 12),
             for (final task in tasks)
-              Text(
-                '• ${task.title}'
-                '${coursesById[task.courseId] == null ? '' : ' (${coursesById[task.courseId]!.code})'}',
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.circle,
+                      size: 6,
+                      color: scheme.onSecondaryContainer,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${task.title}'
+                        '${coursesById[task.courseId] == null ? '' : ' (${coursesById[task.courseId]!.code})'}',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
           ],
         ),
@@ -346,23 +421,50 @@ class _UpcomingRemindersList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final reminders = ref.watch(upcomingRemindersProvider);
     final toLocal = ref.watch(toLocalProvider);
+    final scheme = Theme.of(context).colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionHeader(S.upcomingReminders),
+        _SectionHeader(S.upcomingReminders),
         if (reminders.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(S.noUpcomingReminders),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Text(
+              S.noUpcomingReminders,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           )
         else
-          for (final plan in reminders)
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.alarm),
-              title: Text(plan.body),
-              subtitle: Text(Fmt.dateTime(toLocal(plan.fireAtUtc))),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(
+              children: [
+                for (final plan in reminders)
+                  Card(
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    child: ListTile(
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.alarm_rounded,
+                          color: scheme.onPrimaryContainer,
+                          size: 20,
+                        ),
+                      ),
+                      title: Text(plan.body),
+                      subtitle: Text(Fmt.dateTime(toLocal(plan.fireAtUtc))),
+                    ),
+                  ),
+              ],
             ),
+          ),
       ],
     );
   }

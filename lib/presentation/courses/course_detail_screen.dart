@@ -24,25 +24,55 @@ class CourseDetailScreen extends ConsumerWidget {
       );
     }
 
+    final scheme = Theme.of(context).colorScheme;
+
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(course.code),
+          title: Text(
+            course.code,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           actions: [
             IconButton(
               onPressed: () => context.push('/courses/${course.id}/edit'),
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(Icons.edit_rounded),
               tooltip: S.edit,
             ),
           ],
-          bottom: const TabBar(
-            isScrollable: true,
-            tabs: [
-              Tab(text: S.tasksTab),
-              Tab(text: S.settingsTab),
-              Tab(text: S.filesTab),
-            ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(48),
+            child: Container(
+              decoration: BoxDecoration(
+                color: scheme.surface,
+                border: Border(
+                  bottom: BorderSide(
+                    color: scheme.outlineVariant.withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
+              child: TabBar(
+                isScrollable: true,
+                indicatorWeight: 3,
+                indicatorColor: scheme.primary,
+                labelColor: scheme.primary,
+                unselectedLabelColor: scheme.onSurfaceVariant,
+                labelStyle: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+                unselectedLabelStyle: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+                tabs: const [
+                  Tab(text: S.tasksTab),
+                  Tab(text: S.settingsTab),
+                  Tab(text: S.filesTab),
+                ],
+              ),
+            ),
           ),
         ),
         body: TabBarView(

@@ -90,8 +90,10 @@ flutter build apk --release
 The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
 The release manifest declares no `INTERNET` permission.
 
-Backups use schema version 2; older backups from builds that contained grades
-or attendance cannot be imported.
+Backups use schema version 3. Folder and file metadata is included so a restore
+keeps the document library; the file bytes stay on the device and are not part
+of the JSON. Older backups (version 1 or 2, including ones from builds that
+contained grades or attendance) cannot be imported.
 
 ### Timetable
 
@@ -106,8 +108,9 @@ screens have been removed from the UI.
 Open a course, switch to the **Files** tab, and use **New folder** or **Add
 file**. Folders can be nested; tap one to go inside. Files stay in the app's
 documents directory on Android/iOS (browser localStorage on web) and are never
-uploaded. Deleting a folder removes every file inside it. Because document
-bytes are device-local, they are not part of the JSON backup.
+uploaded. Deleting a folder removes every file inside it. Folder and file
+metadata is included in backups; the bytes themselves are device-local and are
+not part of the JSON backup.
 
 For broader browsing, choose **Browse a folder** under **Add file**. Android
 opens a Storage Access Framework folder picker (Download, Documents, Pictures,

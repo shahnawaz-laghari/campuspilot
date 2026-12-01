@@ -29,6 +29,12 @@ class DriftBackupRepository implements BackupRepository {
       examTopics: (await _db.select(_db.examTopicRows).get())
           .map((r) => r.toDomain())
           .toList(),
+      folders: (await _db.select(_db.courseFolderRows).get())
+          .map((r) => r.toDomain())
+          .toList(),
+      files: (await _db.select(_db.courseFileRows).get())
+          .map((r) => r.toDomain())
+          .toList(),
       settings: await _settings.load(),
     );
     return encodeBackup(data);
@@ -42,6 +48,9 @@ class DriftBackupRepository implements BackupRepository {
       await _db.delete(_db.examTopicRows).go();
       await _db.delete(_db.examRows).go();
       await _db.delete(_db.taskRows).go();
+      // Explicitly clear document metadata before the courses cascade away.
+      await _db.delete(_db.courseFileRows).go();
+      await _db.delete(_db.courseFolderRows).go();
       await _db.delete(_db.courseRows).go();
       await _db.delete(_db.semesterRows).go();
 
@@ -69,6 +78,18 @@ class DriftBackupRepository implements BackupRepository {
         await _db
             .into(_db.examTopicRows)
             .insert(examTopicToCompanion(e, includeId: true));
+      }
+      // Restore folder/file metadata so the document library survives a
+      // restore. Bytes remain on the device and are intentionally excluded.
+      for (final e in data.folders) {
+        await _db
+            .into(_db.courseFolderRows)
+            .insert(courseFolderToCompanion(e, includeId: true));
+      }
+      for (final e in data.files) {
+        await _db
+            .into(_db.courseFileRows)
+            .insert(courseFileToCompanion(e, includeId: true));
       }
     });
 
