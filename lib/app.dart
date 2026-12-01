@@ -34,16 +34,23 @@ class _CampusPilotAppState extends ConsumerState<CampusPilotApp> {
   }
 
   /// Temporary non-router shell used while settings load, on error and during
-  /// onboarding. `initialRoute: '/'` stops the browser URL (for example
-  /// `/more`) from being interpreted as a named route that does not exist in
-  /// this shell; GoRouter takes over from the URL again once settings load.
+  /// onboarding. On the web, WidgetsApp gives the browser URL
+  /// (`platformDispatcher.defaultRouteName`) precedence over `initialRoute`,
+  /// so supplying `initialRoute` alone is not enough. We generate the single
+  /// initial route ourselves and ignore the URL; go_router reads the URL again
+  /// as soon as the router-backed app takes over.
   MaterialApp _plainApp(Widget home) => MaterialApp(
     title: S.appName,
-    initialRoute: '/',
     theme: AppTheme.light(),
     darkTheme: AppTheme.dark(),
     themeMode: ThemeMode.system,
-    home: home,
+    onGenerateInitialRoutes: (initialRoute) => [
+      MaterialPageRoute<dynamic>(
+        settings: const RouteSettings(name: Navigator.defaultRouteName),
+        builder: (_) => home,
+      ),
+    ],
+    onGenerateRoute: (_) => MaterialPageRoute<dynamic>(builder: (_) => home),
   );
 
   @override

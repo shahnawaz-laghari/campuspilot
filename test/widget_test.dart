@@ -127,6 +127,6 @@ void main() {
     await tester.pump();
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.initialRoute, '/');
+    expect(app.onGenerateInitialRoutes, isNotNull);
   });
 }
